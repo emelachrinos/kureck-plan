@@ -270,6 +270,7 @@ function drawChart(P,B,S,T){
  o+=`<g id="lk" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ar)" opacity=".7" pointer-events="none"></g>`;
  svg.innerHTML=o;showLinks();
  const lab=$("chartl");if(MOB){const bg=css.backgroundColor||"#fff";lab.setAttribute("width",LW);lab.setAttribute("height",H);lab.setAttribute("viewBox",`0 0 ${LW} ${H}`);lab.innerHTML=`<rect width="${LW}" height="${H}" fill="${bg}"/>`+o.replace(/<defs>.*?<\/defs>/s,"").replace(' id="lk"',"")}else lab.innerHTML="";
+ if(window.BZP_ALLOW)document.querySelectorAll("#chart .xg,#chartl .xg").forEach(x=>{if(x.dataset.g!=="all"&&!BZP_ALLOW.includes(x.dataset.g))x.remove()});
  if(!drawChart.sc){const wr=svg.parentElement,ti=CAL.findIndex(d=>ymd(d)===today);if(wr.clientWidth){drawChart.sc=1;if(ti>0&&W>wr.clientWidth)wr.scrollLeft=Math.max(0,ti*dw-dw*3)}}
 }
 function isMob(){return matchMedia("(max-width:640px), (pointer:coarse) and (max-height:600px)").matches}
@@ -359,7 +360,7 @@ async function mailDraftLocal(g){const D=DESK,rc=recips(g),ML=mailLines(g);
  if(r.code!==0)throw new Error((r.stderr||r.stdout||"python "+r.code).trim().split("\n").pop());
  return{pdf,skript:/ok skript/.test(r.stdout),vorlage:/vorlage/.test(r.stdout)}}
 
-async function mailDraft(g){if(mailBusy)return;
+async function mailDraft(g){if(mailBusy||window.BZP_PORTAL)return;
  if(DESK&&DESK.fs&&DESK.childProcess){mailBusy=true;toast("PDF wird gespeichert und Outlook-Entwurf geöffnet …");
   try{const res=await mailDraftLocal(g);toast((res.skript?`Entwurf mit PDF-Anhang ist in Outlook geöffnet${rcTxt(g)} – nichts gesendet. Falls Outlook oben die Standardsignatur eingefügt hat, diese Zeilen löschen.`:`Entwurf aus der Vorlage ist in Outlook geöffnet${rcTxt(g)}. Das PDF ist im Finder markiert – bitte in den Entwurf ziehen.`)+(res.vorlage?"":" (Vorlage auf DATEN nicht erreichbar – Ersatzvorlage benutzt.)"))}
   catch(e){const m=String(e&&e.message||e);toast(m.startsWith("EPERM")?"Die App braucht vollen Zugriff, um PDF und Outlook-Entwurf anzulegen. Bitte beim nächsten Klick erlauben.":"Outlook-Entwurf mit PDF ging nicht: "+m.slice(0,180))}
@@ -459,7 +460,7 @@ function pdfFromJPEG({jpg,w,h}){const enc=new TextEncoder(),parts=[],offs=[];let
  const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length}return out}
 let DLX=null;
 const fname=(g,ext)=>`Kureck Flure – ${gnx(g)} – ${XL().dates} ${XL().asof} ${ymd(new Date())}.${ext}`.replace(/[\\\/:*?"<>|]/g," ");
-async function doExport(g,kind){const m={set textContent(t){toast(t)}};m.textContent=XL().busy;
+async function doExport(g,kind){if(window.BZP_ALLOW&&g!=="all"&&!BZP_ALLOW.includes(g))return;const m={set textContent(t){toast(t)}};m.textContent=XL().busy;
  try{const data=pdfFromJPEG(await sheetJPEG(g));if(!DLX&&!SOLO)throw{code:"unavailable"};await saveFile(fname(g,kind),data,"application/pdf");m.textContent=""}
  catch(e){m.textContent=e&&e.code==="declined"?"":XL().fail}}
 (async()=>{try{if(!window.claude||!claude.use)return;DLX=await claude.use("downloads");if(DLX){$("chart").classList.add("dlok")}}catch(e){}})();
