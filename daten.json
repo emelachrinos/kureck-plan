@@ -1,9 +1,20 @@
 {
- "stand": null,
+ "stand": "2026-12-03T16:03+01:00",
  "einstellungen": {
   "start": "2027-01-04",
   "sat": false,
   "mode": "direkt"
  },
- "meldungen": []
+ "meldungen": [
+  {
+   "id": "m-tb-7-20261203",
+   "v": "tb",
+   "g": 7,
+   "art": "verzug",
+   "tage": 2,
+   "datum": "2026-12-03",
+   "notiz": "",
+   "ts": 1796310300000
+  }
+ ]
 }

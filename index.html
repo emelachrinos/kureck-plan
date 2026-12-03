@@ -514,20 +514,33 @@ if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch("daten.js
 let SAMPLE=null,DICT=null,VREC=false,VPROP=null,VBASE="";
 const MICSVG='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const flz=f=>f?f+".OG":"EG";
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;let SR=null,SROK=!!SRC;
+function vmode(){return DICT?"dict":SROK?"sr":"keys"}
 function voiceInit(){if(SOLO||window.BZP_PORTAL||!db||!SAMPLE)return;$("vfab").hidden=false;
- if(DICT){DICT.onPartial(({text})=>{$("vtext").value=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();vchk()});DICT.onFinal(({text})=>{VBASE=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();$("vtext").value=VBASE;vchk()});DICT.onState(({state})=>{VREC=state==="listening";vmicUI()})}
- $("vhint").textContent=DICT?"Sprechen: Gewerk, Geschoss, was fertig ist, was länger dauert. Ich fasse zusammen, du bestätigst.":"Auf der Tastatur das Mikrofon antippen und sprechen: Gewerk, Geschoss, was fertig ist, was länger dauert.";
- $("vmic").hidden=!DICT;vmicUI()}
-function vmicUI(){$("vmic").innerHTML=VREC?"■ Stopp":MICSVG+" Sprechen";$("vfab").classList.toggle("rec",VREC)}
+ if(DICT){DICT.onPartial(({text})=>{$("vtext").value=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();vchk()});DICT.onFinal(({text})=>{VBASE=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();$("vtext").value=VBASE;vchk()});
+  DICT.onState(({state,reason})=>{const was=VREC;VREC=state==="listening";vmicUI();if(was&&!VREC&&reason!=="hidden")vauto()})}
+ vhintUI();vmicUI()}
+function vhintUI(){const m=vmode();$("vmic").hidden=m==="keys";
+ $("vhint").textContent=m==="keys"?"Auf der Tastatur unten das Mikrofon 🎤 antippen und sprechen, dann „Auswerten“.":"Einfach sprechen: Gewerk, Geschoss, was fertig ist, was länger dauert. Nochmal antippen = fertig, dann werte ich aus."}
+function vmicUI(){$("vmic").innerHTML=VREC?"■ Fertig":MICSVG+" Sprechen";$("vfab").classList.toggle("rec",VREC)}
 function vchk(){$("vgo").disabled=!$("vtext").value.trim()}
-function vstart(){try{DICT.start().catch(e=>{VREC=false;vmicUI();if(/not_granted/.test(String(e&&(e.code||e.message||e)))){DICT=null;$("vmic").hidden=true;$("vhint").textContent="Auf der Tastatur das Mikrofon antippen und sprechen."}})}catch(e){}}
+function vauto(){if($("vtext").value.trim()&&!VPROP&&!$("vsheet").hidden)vauswerten()}
+function vstart(){VBASE=$("vtext").value.trim();const m=vmode();
+ if(m==="dict"){try{DICT.start().catch(e=>{VREC=false;vmicUI();if(/not_granted/.test(String(e&&(e.code||e.message||e)))){DICT=null;vhintUI()}})}catch(e){}return}
+ if(m==="sr"){try{SR=new SRC();SR.lang="de-DE";SR.continuous=true;SR.interimResults=true;
+   SR.onresult=e=>{let fin="",tmp="";for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}if(fin)VBASE=(VBASE+" "+fin.trim()).trim();$("vtext").value=(VBASE+(tmp?" "+tmp.trim():"")).trim();vchk()};
+   SR.onerror=e=>{if(e&&/not-allowed|service-not-allowed|audio-capture/.test(e.error)){SROK=false;vhintUI();$("vtext").focus()}};
+   SR.onend=()=>{const was=VREC;VREC=false;SR=null;vmicUI();if(was)vauto()};
+   SR.start();VREC=true;vmicUI()}catch(e){SROK=false;VREC=false;vhintUI();vmicUI();$("vtext").focus()}return}
+ $("vtext").focus()}
+function vstop(){if(DICT&&VREC){DICT.stop().catch(()=>{})}else if(SR){try{SR.stop()}catch(e){}}}
 function vreset(){$("vres").textContent="";$("vact").hidden=true;VPROP=null}
-$("vfab").addEventListener("click",()=>{$("vsheet").hidden=false;vreset();vchk();if(DICT&&!VREC){VBASE=$("vtext").value.trim();vstart()}else if(!DICT)$("vtext").focus()});
-$("vmic").addEventListener("click",()=>{if(!DICT)return;if(VREC){DICT.stop().catch(()=>{})}else{VBASE=$("vtext").value.trim();vstart()}});
-$("vtext").addEventListener("input",()=>{VBASE=$("vtext").value.trim();vchk();if(VPROP)vreset()});
-function vclose(){if(VREC&&DICT)DICT.stop().catch(()=>{});$("vsheet").hidden=true}
+$("vfab").addEventListener("click",()=>{if(!$("vsheet").hidden&&VREC){vstop();return}$("vsheet").hidden=false;vreset();vchk();vhintUI();if(!VREC)vstart()});
+$("vmic").addEventListener("click",()=>{if(VREC)vstop();else{vreset();vstart()}});
+$("vtext").addEventListener("input",()=>{if(!VREC)VBASE=$("vtext").value.trim();vchk();if(VPROP)vreset()});
+function vclose(){if(VREC){const s=VREC;VREC=false;vstop();vmicUI()}$("vsheet").hidden=true}
 $("vx").addEventListener("click",vclose);$("vsheet").addEventListener("click",e=>{if(e.target.id==="vsheet")vclose()});
-$("vno").addEventListener("click",vreset);
+$("vno").addEventListener("click",()=>{vreset();$("vtext").value="";VBASE="";vchk()});
 $("vgo").addEventListener("click",vauswerten);
 function vprompt(txt){const P=window.__ctx.P,d=new Date(),deg=I18N.de.g;
  const rows=V.filter(v=>!v.w).map(v=>`${v.id} | ${deg[v.g]} | ${v.n} | `+FL.map((f,k)=>{const r=P[v.id][k];return `${flz(f)} ${de(dS(r.s))}–${de(dE(r.e))}`}).join("; "));
@@ -558,11 +571,12 @@ function vcheck(j){const out=[];for(const m of (Array.isArray(j&&j.meldungen)?j.
   if(!v||!FL.includes(g)||!["verzug","fertig","begonnen"].includes(art))continue;let tage=0;if(art==="verzug"){tage=Math.round((+m.tage||0)*2)/2;if(!(tage>0)||tage>60)continue}
   out.push({v:v.id,g,art,tage,notiz:String(m.notiz||"").slice(0,200)})}
  return{sum:String(j&&j.zusammenfassung||"").slice(0,400),items:out,q:String(j&&j.rueckfrage||"").slice(0,300)}}
-async function vauswerten(){const txt=$("vtext").value.trim();if(!txt)return;if(VREC&&DICT){try{await DICT.stop()}catch(e){}}
+let VBUSY=false;
+async function vauswerten(){const txt=$("vtext").value.trim();if(!txt||VBUSY)return;VBUSY=true;if(VREC){VREC=false;vstop();vmicUI()}
  $("vgo").disabled=true;vreset();const w=document.createElement("p");w.className="vh";w.textContent="Wird ausgewertet …";$("vres").appendChild(w);
  try{const r=await SAMPLE(vprompt(txt),{modelTier:"default"});VPROP=vcheck(vparse(r.text));VPROP.txt=txt;vshow(VPROP)}
  catch(e){vreset();const p=document.createElement("p");p.className="vq";p.textContent=e&&e.code==="rate_limited"?"Gerade zu viele Anfragen – bitte gleich noch einmal.":e&&e.code==="not_granted"?"Claude darf hier nicht gefragt werden.":"Auswerten hat nicht geklappt. Bitte noch einmal versuchen.";$("vres").appendChild(p)}
- finally{vchk()}}
+ finally{VBUSY=false;vchk()}}
 function vshow(R){const box=$("vres");box.textContent="";const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  if(R.sum)box.appendChild(el("p","vsum",R.sum));
  if(R.items.length){const ul=el("ul");for(const m of R.items){const v=vn(m.v),li=el("li");li.style.borderLeftColor=C[v.g];li.appendChild(el("b",null,`${I18N.de.g[v.g]} · ${v.n} · ${flz(m.g)}`));
