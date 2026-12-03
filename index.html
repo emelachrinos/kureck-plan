@@ -110,6 +110,7 @@ pre.msg{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6
 #vres .veff{font-size:14px;color:var(--mute);margin:8px 0 0}#vres .vq{color:var(--red);font-size:15px;margin:6px 0 0}
 body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 @media print{#vfab,#vsheet{display:none!important}}
+.pub .mailp,.pub #shmail,.pub #sheets,.pub .todo,.pub #appline{display:none!important}.pub h1{padding-right:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -337,6 +338,7 @@ function mailHTML(g){const keep=lang;lang="de";try{const ML=mailLines(g),END=`<p
  h+=`<table><tr><th>Geschoss</th>${work.map(v=>`<th>${e(tn(v))}</th>`).join("")}</tr>`+FL.map((fl_,k)=>`<tr><td><b>${e(fl(fl_))}</b></td>${work.map(v=>`<td>${e(cellTxt(P[v.id][k]))}</td>`).join("")}</tr>`).join("")+`</table>`;
  return h+END}finally{lang=keep}}
 const SOLO=!window.claude;
+if(SOLO||window.BZP_PORTAL)document.documentElement.classList.add("pub");
 async function saveFile(name,data,type){if(DLX)return DLX.save({filename:name,data});
  const f=new File([data],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")throw{code:"declined"}}}
  const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
@@ -387,7 +389,7 @@ async function mailDraftLocal(g){const D=DESK,rc=recips(g),ML=mailLines(g);
  if(r.code!==0)throw new Error((r.stderr||r.stdout||"python "+r.code).trim().split("\n").pop());
  return{pdf,skript:/ok skript/.test(r.stdout),vorlage:/vorlage/.test(r.stdout)}}
 
-async function mailDraft(g){if(mailBusy||window.BZP_PORTAL)return;
+async function mailDraft(g){if(mailBusy||window.BZP_PORTAL||SOLO)return;
  if(DESK&&DESK.fs&&DESK.childProcess){mailBusy=true;toast("PDF wird gespeichert und Outlook-Entwurf geöffnet …");
   try{const res=await mailDraftLocal(g);toast((res.skript?`Entwurf mit PDF-Anhang ist in Outlook geöffnet${rcTxt(g)} – nichts gesendet. Falls Outlook oben die Standardsignatur eingefügt hat, diese Zeilen löschen.`:`Entwurf aus der Vorlage ist in Outlook geöffnet${rcTxt(g)}. Das PDF ist im Finder markiert – bitte in den Entwurf ziehen.`)+(res.vorlage?"":" (Vorlage auf DATEN nicht erreichbar – Ersatzvorlage benutzt.)"))}
   catch(e){const m=String(e&&e.message||e);toast(m.startsWith("EPERM")?"Die App braucht vollen Zugriff, um PDF und Outlook-Entwurf anzulegen. Bitte beim nächsten Klick erlauben.":"Outlook-Entwurf mit PDF ging nicht: "+m.slice(0,180))}
