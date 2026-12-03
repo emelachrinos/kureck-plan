@@ -1,30 +1,9 @@
 {
- "stand": "2026-12-03T16:05+01:00",
+ "stand": "2026-12-03T16:08+01:00",
  "einstellungen": {
   "start": "2027-01-04",
   "sat": false,
   "mode": "direkt"
  },
- "meldungen": [
-  {
-   "id": "m-tb-7-20261203",
-   "v": "tb",
-   "g": 7,
-   "art": "verzug",
-   "tage": 2,
-   "datum": "2026-12-03",
-   "notiz": "",
-   "ts": 1796310300000
-  },
-  {
-   "id": "m-rn-dauer-20261203",
-   "v": "rn",
-   "g": -1,
-   "art": "dauer",
-   "tage": 2,
-   "datum": "2026-12-03",
-   "notiz": "laut Fabian Schlitt",
-   "ts": 1796310400000
-  }
- ]
+ "meldungen": []
 }
