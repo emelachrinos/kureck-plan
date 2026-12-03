@@ -123,6 +123,9 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 .vcard .vd{font-size:13.5px;color:var(--mute);margin:3px 0 6px}.vcard svg{display:block;width:100%;height:auto;margin:4px 0 6px}.vcard ul{margin:0;padding:0;list-style:none;font-size:13.5px}.vcard li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:3px 0}.vcard li span:last-child{font-weight:600}.vcard .gd{color:var(--ok)}.vcard .bd{color:var(--red)}
 @media (max-width:640px),(pointer:coarse) and (max-height:600px){#opt{top:auto;left:0;width:100%;max-height:88vh;border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.2)}}
 .pub .optbar,.pub #opt{display:none!important}
+.pjrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--mute)}.pjrow[hidden]{display:none}
+.pjrow{flex-wrap:wrap}.pjb{font:600 15px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}.pjb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pub .pjrow{display:none!important}
 .pub .mailp,.pub #shmail,.pub #sheets,.pub .todo,.pub #appline{display:none!important}.pub h1{padding-right:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -138,6 +141,7 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 <section class="band">
   <div class="head">
     <div>
+      <div class="pjrow" id="pjrow" role="group" aria-label="Projekt"><button type="button" class="pjb" data-p="kureck">FBW KurEck</button><button type="button" class="pjb" data-p="kita">Kita Abeggstraße</button></div>
       <h1><span id="t_title">Bauzeitenplan FBW KurEck – Allgemeinflure 1.–20. Stock</span> <span class="lp"><button type="button" class="lbtn" id="lbtn" aria-haspopup="true" aria-expanded="false" aria-controls="langs"><span id="lflag"></span><span id="langname">Deutsch</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="lmenu" id="langs" role="group" aria-label="Sprache" hidden><button type="button" class="flag" data-lang="sq" title="Albanisch" aria-label="Albanisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#e41e20"/><path d="M15 4l2 2 3-1-1 3 3 1-3 2 1 3-3-1-2 3-2-3-3 1 1-3-3-2 3-1-1-3 3 1z" fill="#000"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="bg" title="Bulgarisch" aria-label="Bulgarisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="de" title="Deutsch" aria-label="Deutsch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="en" title="Englisch" aria-label="Englisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="el" title="Griechisch" aria-label="Griechisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#0d5eaf"/><rect y="2.22" width="30" height="2.22" fill="#fff"/><rect y="6.67" width="30" height="2.22" fill="#fff"/><rect y="11.11" width="30" height="2.22" fill="#fff"/><rect y="15.56" width="30" height="2.22" fill="#fff"/><rect width="11.11" height="11.11" fill="#0d5eaf"/><rect y="4.44" width="11.11" height="2.22" fill="#fff"/><rect x="4.44" width="2.22" height="11.11" fill="#fff"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="hr" title="Kroatisch" aria-label="Kroatisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#ff0000"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#171796"/><rect x="12" y="5" width="6" height="8" fill="#fff" stroke="#171796" stroke-width=".5"/><g fill="#ff0000"><rect x="12" y="5" width="2" height="2"/><rect x="16" y="5" width="2" height="2"/><rect x="14" y="7" width="2" height="2"/><rect x="12" y="9" width="2" height="2"/><rect x="16" y="9" width="2" height="2"/><rect x="14" y="11" width="2" height="2"/></g></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ary" title="Marokkanisch" aria-label="Marokkanisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#c1272d"/><polygon points="15.00,5.70 17.70,14.02 10.63,8.88 19.37,8.88 12.30,14.02" fill="none" stroke="#006233" stroke-width="1" stroke-linejoin="round"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="pl" title="Polnisch" aria-label="Polnisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ro" title="Rumänisch" aria-label="Rumänisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="10" height="20" fill="#002b7f"/><rect x="10" width="10" height="20" fill="#fcd116"/><rect x="20" width="10" height="20" fill="#ce1126"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ru" title="Russisch" aria-label="Russisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="tr" title="Türkisch" aria-label="Türkisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#e30a17"/><circle cx="11.5" cy="10" r="5" fill="#fff"/><circle cx="12.8" cy="10" r="4" fill="#e30a17"/><polygon points="17.6,10 20.9,8.9 18.9,11.7 18.9,8.3 20.9,11.1" fill="#fff"/></svg><span class="ln"></span></button></span></span></h1>
       <div class="optbar" id="optbar" hidden><button type="button" id="optbtn"></button><span id="optstate"></span></div>
       <div class="sub" id="t_sub">Allgemeinflure 9.OG → EG, danach 11.OG → 20.OG · Musterflur 10.OG fertig</div>
@@ -160,9 +164,43 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 
 <script>
 {
-const C={el:"#e69f00",tb:"#0a6cb4",ma:"#0f9a6e",lu:"#c2408f",fl:"#7a4a2e",mb:"#5b4bb7",rn:"#8a9199"};
-const G={el:"Elektriker",tb:"Trockenbauer",ma:"Maler",fl:"Fliesenleger",lu:"Lüftung (HLS)"};
-const ORDER=["el","tb","ma","fl","mb","lu","rn"];
+// ---------- Projekte (Wahl über #kita in der Adresse; ohne Angabe: FBW KurEck)
+const PID=location.hash==="#kita"?"kita":"kureck",KITA=PID==="kita",NS=KITA?"kita_":"";
+const PSHORT=KITA?"Kita Abeggstraße":"FBW KurEck",PNAME=KITA?"Kinderbad, Ökumenischer Kindergarten Abeggstraße 37":"Allgemeinflure 1.–20. Stock, FBW KurEck",PFILE=KITA?"Kita Abeggstrasse Bad":"Kureck Flure";
+// Kita Abeggstraße 37 (angelegt 2026-12-03): Restarbeiten Kinderbad ab 04.12.2026. Dauern = Annahmen, mit den Firmen abzustimmen.
+const KV=[
+ {id:"kf1",t:"Wand- und Bodenfliesen",n:"Fliesen Wand/Boden",g:"fl",d:5,p:[]},
+ {id:"kf2",t:"Restfliesen und Verfugen",n:"Restfliesen (Lieferung 11.12.) und Verfugen",g:"fl",d:1,p:["kf1"]},
+ {id:"km",t:"Decke und Wände streichen",n:"Maler Anstrich",g:"ma",d:2,p:["kf2"]},
+ {id:"kh",t:"Endmontage Sanitärobjekte",n:"Sanitär Endmontage (WC, Waschrinne, Armaturen, Dusche)",g:"hl",d:2,p:["km"]},
+ {id:"ke",t:"Endmontage Leuchten und Schalter",n:"Elektro Endmontage (Leuchten, Schalter, Spender)",g:"el",d:1,p:["km"]},
+ {id:"kf3",t:"Silikonfugen",n:"Silikonfugen",g:"fl",d:0.5,p:["kh"]},
+ {id:"kt",t:"WC-Trennwände KEMMLIT",n:"WC-Trennwände (KEMMLIT)",g:"tw",d:1,p:["kh"]}
+];
+const KTODO=[
+ ["Dauern mit den Firmen abstimmen","Alle Dauern sind vorläufige Annahmen (Stand 03.12.2026) – per Sprache oder an Claude anpassen."],
+ ["Restfliesen","Vodenicar (Mail 02.12.): fehlende Fliesen kommen am 11.12., Fertigstellung am 12.12.2026."],
+ ["Firmen und E-Mail-Adressen je Gewerk","Laut Unterlagen: Fliesen/Maler Vodenicar, Sanitär Zeeb, Elektro Marzawi, Trennwände KEMMLIT – bestätigen und Adressen eintragen."],
+ ["Einbautermin KEMMLIT bestätigen","Eingeplant nach der Sanitär-Endmontage."],
+ ["Kita-Leitung informieren","Ab wann ist das Bad wieder nutzbar (WC-Wagen bis dahin)?"],
+ ["Weitere Vorgänge (später)","Reinigung, Abnahme MundS."]
+];
+const KT={
+ de:["Bauzeitenplan Kita Abeggstraße – Kinderbad","Ökumenischer Kindergarten · Restarbeiten ab 04.12.2026 · Dauern vorläufig","Sanitär (HLS)","Trennwände","Bad",{}],
+ en:["Construction schedule Kita Abeggstraße – children's bathroom","Ecumenical kindergarten · remaining work from 4 Dec 2026 · durations provisional","Plumbing (HVAC)","Partitions","Bathroom",{kf1:"Wall and floor tiles",kf2:"Remaining tiles and grouting",km:"Paint ceiling and walls",kh:"Final installation of sanitary fixtures",ke:"Final installation of lights and switches",kf3:"Silicone joints",kt:"Install toilet partitions"}],
+ bg:["График на строителните работи Детска градина Abeggstraße – детска баня","Икуменическа детска градина · оставащи работи от 04.12.2026 · продължителностите са предварителни","ВиК (ОВК)","Преградни стени","Баня",{kf1:"Стенни и подови плочки",kf2:"Оставащи плочки и фугиране",km:"Боядисване на таван и стени",kh:"Финален монтаж на санитария",ke:"Финален монтаж на осветление и ключове",kf3:"Силиконови фуги",kt:"Монтаж на WC прегради"}],
+ ru:["График работ детский сад Abeggstraße – детский санузел","Экуменический детский сад · оставшиеся работы с 04.12.2026 · сроки предварительные","Сантехника (ОВК)","Перегородки","Санузел",{kf1:"Настенная и напольная плитка",kf2:"Остаток плитки и затирка швов",km:"Покраска потолка и стен",kh:"Финальный монтаж сантехники",ke:"Финальный монтаж светильников и выключателей",kf3:"Силиконовые швы",kt:"Монтаж туалетных перегородок"}],
+ tr:["İş programı Kreş Abeggstraße – çocuk banyosu","Ekümenik anaokulu · kalan işler 04.12.2026'dan itibaren · süreler geçici","Sıhhi tesisat (HVAC)","Bölme duvarlar","Banyo",{kf1:"Duvar ve zemin seramiği",kf2:"Kalan seramik ve derz",km:"Tavan ve duvar boyası",kh:"Vitrifiye son montaj",ke:"Aydınlatma ve anahtar son montaj",kf3:"Silikon derzler",kt:"WC bölmelerinin montajı"}],
+ pl:["Harmonogram robót Przedszkole Abeggstraße – łazienka dziecięca","Przedszkole ekumeniczne · prace pozostałe od 04.12.2026 · czasy wstępne","Instalacje sanitarne (HVAC)","Ścianki działowe","Łazienka",{kf1:"Płytki ścienne i podłogowe",kf2:"Pozostałe płytki i fugowanie",km:"Malowanie sufitu i ścian",kh:"Montaż końcowy armatury sanitarnej",ke:"Montaż końcowy opraw i łączników",kf3:"Fugi silikonowe",kt:"Montaż ścianek WC"}],
+ hr:["Terminski plan Vrtić Abeggstraße – dječja kupaonica","Ekumenski vrtić · preostali radovi od 04.12.2026. · trajanja su okvirna","Vodoinstalacije (KGH)","Pregradne stijene","Kupaonica",{kf1:"Zidne i podne pločice",kf2:"Preostale pločice i fugiranje",km:"Bojanje stropa i zidova",kh:"Završna montaža sanitarija",ke:"Završna montaža rasvjete i prekidača",kf3:"Silikonske fuge",kt:"Montaža WC pregrada"}],
+ ro:["Grafic de execuție Grădinița Abeggstraße – baie pentru copii","Grădinița ecumenică · lucrări rămase din 04.12.2026 · durate provizorii","Instalații sanitare (HVAC)","Pereți despărțitori","Baie",{kf1:"Faianță și gresie",kf2:"Plăci rămase și rostuire",km:"Vopsire tavan și pereți",kh:"Montaj final obiecte sanitare",ke:"Montaj final corpuri de iluminat și întrerupătoare",kf3:"Rosturi de silicon",kt:"Montaj pereți despărțitori WC"}],
+ sq:["Grafiku i punimeve Kopshti Abeggstraße – banja e fëmijëve","Kopshti ekumenik · punimet e mbetura nga 04.12.2026 · kohëzgjatjet paraprake","Hidraulika (HVAC)","Muret ndarëse","Banja",{kf1:"Pllaka muri dhe dyshemeje",kf2:"Pllakat e mbetura dhe fugimi",km:"Lyerja e tavanit dhe mureve",kh:"Montimi përfundimtar i pajisjeve sanitare",ke:"Montimi përfundimtar i ndriçimit dhe çelësave",kf3:"Fugat me silikon",kt:"Montimi i ndarjeve të WC-së"}],
+ el:["Χρονοδιάγραμμα εργασιών Παιδικός σταθμός Abeggstraße – παιδικό μπάνιο","Οικουμενικός παιδικός σταθμός · υπόλοιπες εργασίες από 04.12.2026 · διάρκειες προσωρινές","Υδραυλικά (HVAC)","Διαχωριστικά","Μπάνιο",{kf1:"Πλακάκια τοίχου και δαπέδου",kf2:"Υπόλοιπα πλακάκια και αρμολόγηση",km:"Βάψιμο οροφής και τοίχων",kh:"Τελική τοποθέτηση ειδών υγιεινής",ke:"Τελική τοποθέτηση φωτιστικών και διακοπτών",kf3:"Αρμοί σιλικόνης",kt:"Τοποθέτηση διαχωριστικών WC"}],
+ ary:["جدول الأشغال روض الأطفال Abeggstraße – حمّام الدراري","روض الأطفال المسكوني · الأشغال الباقية من 04.12.2026 · المدد مؤقتة","الترصيص (HVAC)","الحيوط الفاصلة","الحمّام",{kf1:"زليج الحيط والأرض",kf2:"الزليج الباقي والتجميع",km:"صباغة السقف والحيوط",kh:"التركيب النهائي ديال الأدوات الصحية",ke:"التركيب النهائي ديال الضو والبريزات",kf3:"السيليكون",kt:"تركيب الفواصل ديال الطواليط"}]
+};
+const C={el:"#e69f00",tb:"#0a6cb4",ma:"#0f9a6e",lu:"#c2408f",fl:"#7a4a2e",mb:"#5b4bb7",rn:"#8a9199",hl:"#c2408f",tw:"#5b4bb7"};
+const G=KITA?{fl:"Fliesenleger",ma:"Maler",hl:"Sanitär (HLS)",el:"Elektriker",tw:"Trennwände"}:{el:"Elektriker",tb:"Trockenbauer",ma:"Maler",fl:"Fliesenleger",lu:"Lüftung (HLS)"};
+const ORDER=KITA?["fl","ma","hl","el","tw"]:["el","tb","ma","fl","mb","lu","rn"];
 const I18N={
  de:{title:"Bauzeitenplan FBW KurEck – Allgemeinflure 1.–20. Stock",sub:"Allgemeinflure 9.OG → EG, danach 11.OG → 20.OG · Musterflur 10.OG fertig",kw:"KW",start:"Beginn",end:"Fertig",total:"Gesamtdauer",at:"AT",floor:"Geschoss",
   g:{el:"Elektriker",tb:"Trockenbauer",ma:"Maler",fl:"Fliesenleger",lu:"Lüftung (HLS)",mb:"Metallbauer",rn:"Reinigung"},na:"noch nicht beauftragt",t:{}},
@@ -197,13 +235,14 @@ const I18N={
   g:{el:"Electrician",tb:"Montator gips-carton",ma:"Zugrav",fl:"Faianțar",lu:"Ventilație (HVAC)",mb:"Confecții metalice",rn:"Curățenie"},na:"încă necontractat",
   t:{sw:"Lucrări de sudură hol lift",e1:"Instalație brută",tb:"Tavan și pereți",s1:"Gletuire Q3, stratul 1",t1:"Uscare",so:"Plintă",g1:"Șlefuire, trecerea 1",s2:"Gletuire Q3, stratul 2",t2:"Uscare",g2:"Șlefuire, trecerea 2",ma:"Vopsire",e2:"Montaj final",lu:"Montaj final",bv:"Uși antifoc hol lift",bs:"Uși antifoc puț",rn:"Curățenie finală"}}
 };
+if(KITA)for(const k in I18N){const x=KT[k]||KT.de,y=I18N[k];y.title=x[0];y.sub=x[1];y.g=Object.assign({},y.g,{hl:x[2],tw:x[3]});y.t=Object.assign({},y.t||{},x[5]);if(k==="de")y.floor="Bereich";if(k==="en")y.floor="Area"}
 const LNAMES={"de": "Deutsch", "en": "Englisch · English", "bg": "Bulgarisch · Български", "ru": "Russisch · Русский", "tr": "Türkisch · Türkçe", "pl": "Polnisch · Polski", "hr": "Kroatisch · Hrvatski", "ro": "Rumänisch · Română", "sq": "Albanisch · Shqip", "el": "Griechisch · Ελληνικά", "ary": "Marokkanisch · الدارجة"};
 let lang="de",sel="de";try{const x=localStorage.getItem("bzp-lang");if(x&&I18N[x])lang=sel=x}catch(e){}
 const FLF={de:n=>n?n+".OG":"EG",en:n=>n?"L"+n:"GF",bg:n=>n+" ет.",ru:n=>n+" эт.",tr:n=>n+". kat",pl:n=>n+" p.",hr:n=>n+". kat",ro:n=>"Et. "+n,sq:n=>"Kati "+n,el:n=>n?"Όρ. "+n:"Ισόγ.",ary:n=>n?"ط"+n:"أرضي"};
-const fl=n=>(FLF[lang]||FLF.de)(n);
+const fl=n=>KITA?(KT[lang]||KT.de)[4]:(FLF[lang]||FLF.de)(n);
 const L=()=>I18N[lang]||I18N.de;const naTxt=()=>L().na||I18N.de.na;const gn=g=>L().g[g]||I18N.de.g[g];const tn=v=>(L().t||{})[v.id]||v.t;
 
-const V=[
+const V=KITA?KV:[
  {id:"sw",t:"Schweißarbeiten Aufzugsvorraum",n:"Schweißarbeiten Aufzugsvorraum",g:"mb",d:0.5,p:[]},
  {id:"e1",t:"Rohinstallation",n:"Elektro Rohinstallation",g:"el",d:0.3,p:[]},
  {id:"tb",t:"Decke und Wand",n:"Trockenbau Decke/Wand",g:"tb",d:2,p:[],ss:["e1","sw"]},
@@ -222,7 +261,7 @@ const V=[
  {id:"rn",t:"Bauendreinigung",n:"Reinigung",g:"rn",d:0.5,p:["lu","bs"],na:1}
 ];
 V.forEach(v=>{v.c=v.w?"#9aa3ad":C[v.g];v.lb=G[v.g]});
-const TODO=[
+const TODO=KITA?KTODO:[
  ["Firmen und Ansprechpartner je Gewerk","Elektro, Trockenbau, Maler, Lüftung, Fliesenleger – Name, E-Mail, Telefon; nötig für die Verschiebungsmails."],
  ["Planungsart festlegen","So früh wie möglich (Ende KW 10, Firmen kommen in Intervallen) oder am Stück ohne Leerlauf (Ende KW 15)."],
   ["Bauherr für den Gesamtversand","Name und E-Mail des Bauherrn; bis dahin geht die Gesamtmail nur an die bekannten Firmen."],
@@ -233,9 +272,9 @@ const TODO=[
  ["Metallbauer: Brandschutztüren terminieren","Dauer je 0,5 AT je Geschoss und Zeitpunkt nach dem Maler angenommen – bestätigen."],
  ["Weitere Vorgänge (später)","Boden, Abnahme MundS."]
 ];
-const FL=[9,8,7,6,5,4,3,2,1,0,11,12,13,14,15,16,17,18,19,20];
-const HOL=["2027-03-26","2027-03-29","2027-04-05","2027-05-01","2027-05-13","2027-05-24","2027-06-03","2027-10-03","2027-12-24","2027-12-25","2027-12-26","2027-12-31","2027-01-01"];
-const st={start:"2027-01-04",sat:false,mode:"direkt"};
+const FL=KITA?[0]:[9,8,7,6,5,4,3,2,1,0,11,12,13,14,15,16,17,18,19,20];
+const HOL=["2026-12-24","2026-12-25","2026-12-26","2026-12-31","2027-03-26","2027-03-29","2027-04-05","2027-05-01","2027-05-13","2027-05-24","2027-06-03","2027-10-03","2027-12-24","2027-12-25","2027-12-26","2027-12-31","2027-01-01"];
+const st={start:KITA?"2026-12-04":"2027-01-04",sat:false,mode:"direkt"};
 let mel=[];let db=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -289,7 +328,7 @@ function render(){
  // alerts
  const al=[];for(const m of mel.filter(x=>x.art==="verzug").sort((a,b)=>b.ts-a.ts)){const a=affected(m,B);if(a.length)al.push({m,a})}
  const box=$("alerts");box.hidden=!al.length;
- box.innerHTML=al.map(({m,a})=>`<div class="alert"><h3>Verschoben: ${esc(vn(m.v)?.n)} · Geschoss ${esc(m.g)} · +${num(+m.tage)} AT</h3><div>${m.datum?"Gemeldet "+esc(de(pd(m.datum)))+" · ":""}betrifft ${a.length} Gewerke: ${a.map(x=>esc(x.v.n)+" ab G "+x.f+" neu "+de(dS(x.neu))).join(" · ")}</div></div>`).join("");
+ box.innerHTML=al.map(({m,a})=>`<div class="alert"><h3>Verschoben: ${esc(vn(m.v)?.n)} · ${esc(fl(+m.g))} · +${num(+m.tage)} AT</h3><div>${m.datum?"Gemeldet "+esc(de(pd(m.datum)))+" · ":""}betrifft ${a.length} Gewerke: ${a.map(x=>esc(x.v.n)+" ab G "+x.f+" neu "+de(dS(x.neu))).join(" · ")}</div></div>`).join("");
  window.__ctx={B,P};
 }
 function drawChart(P,B,S,T){
@@ -298,7 +337,7 @@ function drawChart(P,B,S,T){
  const css=getComputedStyle(document.body),ink=css.color,mute=css.getPropertyValue("--mute"),line=css.getPropertyValue("--line"),red=css.getPropertyValue("--red"),soft=css.getPropertyValue("--soft");
  let o=`<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${red}"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".55"/></pattern><pattern id="wt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${mute}" stroke-width="1.4"/></pattern><marker id="ar" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L6,3L0,6z" fill="${ink}"/></marker></defs>`;
  const X=t=>LW+t*dw;const today=ymd(new Date());
- for(let i=0;i<T;i++){const d=CAL[i];const mon=i===0||d.getDay()===1||kw(d)!==kw(CAL[i-1]);if(d.getDay()===6)o+=`<rect x="${X(i)}" y="${HH}" width="${dw}" height="${H-HH}" fill="${soft}"/>`;if(mon){o+=`<line x1="${X(i)}" y1="4" x2="${X(i)}" y2="${H}" stroke="${mute}" stroke-width="1"/><text x="${X(i)+4}" y="17" font-size="13" font-weight="600" fill="${ink}">${L().kw} ${kw(d)}</text>`}else o+=`<line x1="${X(i)}" y1="${HH-14}" x2="${X(i)}" y2="${H}" stroke="${line}"/>`;if(dw>=16)o+=`<text x="${X(i)+dw/2}" y="${HH-6}" font-size="11" text-anchor="middle" fill="${mute}">${dw>=30?wds(d)+" ":""}${d.getDate()}</text>`;if(ymd(d)===today)o+=`<rect x="${X(i)}" y="${HH}" width="2" height="${H-HH}" fill="${red}"/>`}
+ for(let i=0;i<T;i++){const d=CAL[i];const mon=i===0||d.getDay()===1||kw(d)!==kw(CAL[i-1]);if(d.getDay()===6)o+=`<rect x="${X(i)}" y="${HH}" width="${dw}" height="${H-HH}" fill="${soft}"/>`;if(mon){o+=`<line x1="${X(i)}" y1="4" x2="${X(i)}" y2="${H}" stroke="${mute}" stroke-width="1"/>`+(()=>{let sp=0;while(i+sp<T&&CAL[i+sp]&&kw(CAL[i+sp])===kw(d))sp++;return sp*dw>=44?`<text x="${X(i)+4}" y="17" font-size="13" font-weight="600" fill="${ink}">${L().kw} ${kw(d)}</text>`:""})()}else o+=`<line x1="${X(i)}" y1="${HH-14}" x2="${X(i)}" y2="${H}" stroke="${line}"/>`;if(dw>=16)o+=`<text x="${X(i)+dw/2}" y="${HH-6}" font-size="11" text-anchor="middle" fill="${mute}">${dw>=30?wds(d)+" ":""}${d.getDate()}</text>`;if(ymd(d)===today)o+=`<rect x="${X(i)}" y="${HH}" width="2" height="${H-HH}" fill="${red}"/>`}
  o+=`<line x1="0" y1="${HH}" x2="${W}" y2="${HH}" stroke="${ink}" stroke-width="1.5"/>`;
  {const y0=-1,ca="#16191c";o+=`<text x="${MOB?27:30}" y="${y0+28}" font-size="${MOB?14:15}" font-weight="700" fill="${ink}">${esc(gnx("all"))}</text><g class="xg" data-g="all" role="button" tabindex="0" aria-label="PDF / Mail – ${esc(gnx("all"))}"><rect x="7" y="${y0+8}" width="${LW-10}" height="30" fill="transparent"/><path class="tri" d="M13,${y0+18.5}L21,${y0+23.5}L13,${y0+28.5}Z" fill="${ink}"/><g class="pill"><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><g class="pdfp"><title>PDF – ${esc(gnx("all"))}</title><rect x="${LW-64}" y="${y0+3}" width="56" height="20" rx="10" fill="${ca}"/><path d="M${LW-52},${y0+8}v7M${LW-55.5},${y0+12}l3.5,3.5l3.5,-3.5M${LW-56},${y0+18}h7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="${LW-30}" y="${y0+17}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PDF</text></g><g class="mailp"><title>${esc(mailTip("all"))}</title><rect x="${LW-64}" y="${y0+26}" width="56" height="20" rx="10" fill="${ca}"/><path d="M${LW-58.5},${y0+31.5}h11v8h-11zM${LW-58.5},${y0+31.5}l5.5,4.5l5.5,-4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linejoin="round"/><text x="${LW-27}" y="${y0+40}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Mail</text></g></g></g>`}
  ORDER.forEach(g=>{const L=R.filter(v=>v.g===g),y0=Y[L[0].id]-GHx(g),y1=Y[L.at(-1).id]+RH+4;o+=`<rect x="0" y="${y0}" width="${W}" height="${y1-y0}" fill="${C[g]}" opacity=".08"/><rect x="0" y="${y0+3}" width="6" height="${y1-y0-6}" fill="${C[g]}"/><text x="${MOB?27:30}" y="${y0+18}" font-size="${MOB?14:16}" font-weight="700" fill="${ink}">${esc(gn(g))}</text><g class="xg" data-g="${g}" role="button" tabindex="0" aria-label="PDF / Mail – ${esc(gn(g))}"><rect x="7" y="${y0+1}" width="${LW-10}" height="22" fill="transparent"/><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><path class="tri" d="M13,${y0+7.5}L21,${y0+12.5}L13,${y0+17.5}Z" fill="${C[g]}"/><g class="pill"><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><g class="pdfp"><title>PDF – ${esc(gn(g))}</title><rect x="${LW-64}" y="${y0+3}" width="56" height="20" rx="10" fill="${C[g]}"/><path d="M${LW-52},${y0+8}v7M${LW-55.5},${y0+12}l3.5,3.5l3.5,-3.5M${LW-56},${y0+18}h7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="${LW-30}" y="${y0+17}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PDF</text></g><g class="mailp"><title>${esc(mailTip(g))}</title><rect x="${LW-64}" y="${y0+26}" width="56" height="20" rx="10" fill="${C[g]}"/><path d="M${LW-58.5},${y0+31.5}h11v8h-11zM${LW-58.5},${y0+31.5}l5.5,4.5l5.5,-4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linejoin="round"/><text x="${LW-27}" y="${y0+40}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Mail</text></g></g></g><line x1="0" y1="${y1}" x2="${W}" y2="${y1}" stroke="${mute}"/>`+(g==="rn"?`<text x="${MOB?27:30}" y="${y0+34}" font-size="${MOB?10.5:12}" font-style="italic" fill="${mute}">${esc(naTxt())}</text>`:"");L.forEach(v=>{const t=tn(v),tt=MOB?fitTxt(t,LW-31,"400 11.5px Barlow,system-ui,sans-serif"):t;o+=`<text x="${MOB?27:42}" y="${Y[v.id]+15}" font-size="${MOB?11.5:13}" font-weight="400" fill="${v.w?mute:ink}">${MOB?`<title>${esc(t)}</title>`:""}${esc(tt)}</text>`})});
@@ -307,7 +346,7 @@ function drawChart(P,B,S,T){
    if(Math.abs(b.s-s.s)>0.05)o+=`<rect x="${X(b.s)+.5}" y="${y+.5}" width="${Math.max(1,(b.e-b.s)*dw-1)}" height="${h-1}" fill="none" stroke="${mute}" stroke-dasharray="3 2"/>`;
    o+=`<g class="b" data-k="${k}"><title>${esc(tip)}</title><rect x="${x+.5}" y="${y}" width="${Math.max(1,w-1)}" height="${h}" rx="2" fill="${v.w?"url(#wt)":v.c}" opacity="1" ${st==="fertig"?`stroke="${ink}" stroke-width="1.5"`:""}/>`;
    if(s.add)o+=`<rect x="${x+w}" y="${y+h*.28}" width="${Math.max(1,s.add*dw-1)}" height="${h*.44}" rx="1.5" fill="${red}"><title>${esc("Verlängerung +"+num(s.add)+" AT")}</title></rect>`;
-   if(!v.w&&w>=12){const full=fl(s.f),lab=st==="fertig"?"✓":(rowFull?full:String(s.f));o+=`<text x="${x+w/2}" y="${y+h/2+4}" font-size="10" text-anchor="middle" fill="#fff" font-weight="600">${esc(lab)}</text>`}
+   if(!v.w&&w>=12){const full=fl(s.f),lab=st==="fertig"?"✓":(rowFull?full:(KITA?"":String(s.f)));o+=`<text x="${x+w/2}" y="${y+h/2+4}" font-size="10" text-anchor="middle" fill="#fff" font-weight="600">${esc(lab)}</text>`}
    o+=`</g>`});});
  const mid=id=>Y[id]+RH/2;
  LKS=FL.map((f,k)=>{let q="";for(const v of V){const b=P[v.id][k],xb=X(b.s);
@@ -337,7 +376,7 @@ $("shpdf").addEventListener("click",()=>{const g=SHG;closeSheet();doExport(g,"pd
 $("shmail").addEventListener("click",()=>{const g=SHG;closeSheet();mailDraft(g)});
 $("shshare").addEventListener("click",()=>{const g=SHG;closeSheet();sharePdf(g)});
 $("shx").addEventListener("click",closeSheet);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
-function legend(){$("legend").innerHTML=Object.keys(G).map(k=>`<span><i style="background:${C[k]}"></i>${esc(G[k])}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(45deg,#9aa3ad 0 1px,transparent 1px 4px);border:1px solid #9aa3ad"></i>Trocknen (Wartezeit)</span><span><i style="background:repeating-linear-gradient(45deg,#d4211c 0 3px,#f08a86 3px 5px)"></i>Verlängerung</span><span><i style="border:1px dashed #5d6670"></i>ursprünglicher Termin</span><span>Zahl im Balken = Geschoss, ✓ = fertig</span>`}
+function legend(){$("legend").innerHTML=Object.keys(G).map(k=>`<span><i style="background:${C[k]}"></i>${esc(G[k])}</span>`).join("")+(KITA?"":`<span><i style="background:repeating-linear-gradient(45deg,#9aa3ad 0 1px,transparent 1px 4px);border:1px solid #9aa3ad"></i>Trocknen (Wartezeit)</span>`)+`<span><i style="background:repeating-linear-gradient(45deg,#d4211c 0 3px,#f08a86 3px 5px)"></i>Verlängerung</span><span><i style="border:1px dashed #5d6670"></i>ursprünglicher Termin</span><span>${KITA?"✓ = fertig":"Zahl im Balken = Geschoss, ✓ = fertig"}</span>`}
 const HINT={"de": "Pfeile zeigen, was in einem Geschoss aufeinander folgt. Auf einen Balken zeigen oder tippen wechselt das Geschoss.", "en": "Arrows show what follows what on one floor. Point at or tap a bar to switch floors.", "bg": "Стрелките показват последователността на работите на един етаж. Посочете или докоснете лента, за да смените етажа.", "ru": "Стрелки показывают последовательность работ на одном этаже. Наведите или нажмите на полосу, чтобы сменить этаж.", "tr": "Oklar bir katta işlerin sırasını gösterir. Katı değiştirmek için bir çubuğun üzerine gelin veya dokunun.", "pl": "Strzałki pokazują kolejność prac na jednym piętrze. Wskaż lub dotknij pasek, aby zmienić piętro.", "hr": "Strelice pokazuju redoslijed radova na jednom katu. Pokažite ili dodirnite traku za promjenu kata.", "ro": "Săgețile arată ordinea lucrărilor pe un etaj. Indicați sau atingeți o bară pentru a schimba etajul.", "sq": "Shigjetat tregojnë radhën e punëve në një kat. Tregoni ose prekni një shirit për të ndërruar katin.", "el": "Τα βέλη δείχνουν τη σειρά των εργασιών σε έναν όροφο. Δείξτε ή πατήστε μια μπάρα για να αλλάξετε όροφο.", "ary": "الفلاشات كيبينو شنو كيجي من بعد شنو فنفس الطابق. حط الصبع ولا الفأرة على شي خط باش تبدل الطابق."};
 function setLang(){$("t_title").textContent=(I18N[sel]||I18N.de).title;$("t_hint").textContent=HINT[lang]||HINT.de;$("t_sub").textContent=L().sub;document.documentElement.lang=I18N[lang]?lang:"de";
  document.querySelectorAll(".flag").forEach(b=>{b.classList.toggle("on",b.dataset.lang===sel);b.classList.toggle("na",!I18N[b.dataset.lang])});
@@ -359,10 +398,10 @@ const gnx=g=>g==="all"?(ALLT[lang]||ALLT.de):gn(g);
 function recips(g){if(g!=="all")return FIRMEN[g]&&FIRMEN[g].mail?[FIRMEN[g]]:[];const seen=new Set(),out=[];
  [...BAUHERR,...ORDER.map(k=>FIRMEN[k])].forEach(f=>{if(f&&f.mail&&!seen.has(f.mail.toLowerCase())){seen.add(f.mail.toLowerCase());out.push(f)}});return out}
 const rcTxt=g=>{const r=recips(g);return r.length?" – an "+r.map(f=>f.name).join(", "):" – Empfänger noch eintragen"};
-const FIRMEN={rn:{name:"Fabian Schlitt (Test)",mail:"fs@munds-architekten.de",anrede:"Hi Fabian,"}};
-const MAILSUBJ="BAUZEITENPLAN | Taunusstraße 1 | Wiesbaden";
+const FIRMEN=KITA?{}:{rn:{name:"Fabian Schlitt (Test)",mail:"fs@munds-architekten.de",anrede:"Hi Fabian,"}};
+const MAILSUBJ=KITA?"BAUZEITENPLAN | Abeggstraße 37 | Wiesbaden":"BAUZEITENPLAN | Taunusstraße 1 | Wiesbaden";
 function mailHTML(g){const keep=lang;lang="de";try{const ML=mailLines(g),END=`<p>Vielen Dank und beste Grüße aus Mainz.</p><p>Bei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,</p><p>mit freundlichen Grüßen</p>`;return `<p>${esc(ML.anrede)}</p>`+ML.text.map(t=>`<p>${esc(t)}</p>`).join("")+END;const f=FIRMEN[g]||{},P=window.__ctx.P,work=V.filter(v=>v.g===g&&!v.w),d=new Date(),e=esc;
- let h=`<p>${e(f.anrede||"Guten Tag,")}</p><p>anbei der aktuelle Bauzeitenplan für ${e(I18N.de.g[g])} – Allgemeinflure 1.–20. Stock, FBW KurEck (Stand ${de(d)}${d.getFullYear()}).</p>`;
+ let h=`<p>${e(f.anrede||"Guten Tag,")}</p><p>anbei der aktuelle Bauzeitenplan für ${e(I18N.de.g[g])} – ${PNAME} (Stand ${de(d)}${d.getFullYear()}).</p>`;
  h+=`<table><tr><th>Geschoss</th>${work.map(v=>`<th>${e(tn(v))}</th>`).join("")}</tr>`+FL.map((fl_,k)=>`<tr><td><b>${e(fl(fl_))}</b></td>${work.map(v=>`<td>${e(cellTxt(P[v.id][k]))}</td>`).join("")}</tr>`).join("")+`</table>`;
  return h+END}finally{lang=keep}}
 const SOLO=!window.claude;
@@ -372,7 +411,7 @@ async function saveFile(name,data,type){if(DLX)return DLX.save({filename:name,da
  const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 async function sharePdf(g){if(window.BZP_ALLOW&&g!=="all"&&!BZP_ALLOW.includes(g))return;toast(XL().busy);
  try{const pdf=pdfFromJPEG(await sheetJPEG(g)),name=fname(g,"pdf"),d=new Date();const f=new File([pdf],name,{type:"application/pdf"});
-  const t=`Bauzeitenplan FBW KurEck – ${gnx(g)} (Stand ${de(d)}${d.getFullYear()})`;
+  const t=`Bauzeitenplan ${PSHORT} – ${gnx(g)} (Stand ${de(d)}${d.getFullYear()})`;
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:t});toast("")}catch(e){toast("")}return}
   if(!DLX&&!SOLO)throw{code:"unavailable"};
   if(DLX)await DLX.save({filename:name,data:pdf});else{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
@@ -394,7 +433,7 @@ function toast(t){const el=$("toast");el.textContent=t;el.hidden=!t;clearTimeout
 let DESK=null;
 const asq=t=>'"'+String(t).replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';
 function mailLines(g){const f=FIRMEN[g]||{},d=new Date(),all=g==="all";
- return{anrede:all?"Sehr geehrte Damen und Herren,":f.anrede||"Sehr geehrte Damen und Herren,",text:[`anbei der aktuelle ${all?"Gesamt-Bauzeitenplan aller Gewerke":"Bauzeitenplan für "+I18N.de.g[g]} – Allgemeinflure 1.–20. Stock, FBW KurEck (Stand ${de(d)}${d.getFullYear()}).`]}}
+ return{anrede:all?"Sehr geehrte Damen und Herren,":f.anrede||"Sehr geehrte Damen und Herren,",text:[`anbei der aktuelle ${all?"Gesamt-Bauzeitenplan aller Gewerke":"Bauzeitenplan für "+I18N.de.g[g]} – ${PNAME} (Stand ${de(d)}${d.getFullYear()}).`]}}
 // Aufbau wie Evaggelos' Outlook-Signaturvorlage (Muster: Rechnungsentwurf D22): Anrede und Text ersetzen die Platzhalterzeilen, der Rest der Signatur bleibt.
 function mailBodyLocal(g){const{anrede,text}=mailLines(g),F="font-family:Arial,Arial,Helvetica,sans-serif;font-size:12pt",C0=F+";color:rgb(0,0,0)",P=(t,lh)=>`<div class="p1" style="direction:ltr;${lh?"line-height:200%;":""}margin:0cm;${C0}">${t}</div>`;
  const rows=[anrede,...text];
@@ -407,8 +446,8 @@ const VORLAGE={ordner:"/Volumes/DATEN/_Projekte/_Vorlagedateien/_Mails-Vorlagen"
 const MAILPY="import sys,json,os,re,subprocess,unicodedata\nfrom email import policy\nfrom email.parser import BytesParser\nfrom email.message import EmailMessage\nP=json.load(open(sys.argv[1],encoding=\"utf-8\"))\nN=lambda t:unicodedata.normalize(\"NFC\",t)\nsrc=None\nd=P[\"vorlage_ordner\"]\ntry:\n    for f in os.listdir(d):\n        if N(f)==N(P[\"vorlage_name\"]):src=os.path.join(d,f);break\nexcept OSError:pass\nif src:m=BytesParser(policy=policy.default).parsebytes(open(src,\"rb\").read())\nelse:\n    m=EmailMessage();m.set_content(P[\"fallback_text\"]);m.add_alternative(P[\"fallback_html\"],subtype=\"html\")\nfor h in (\"Subject\",\"To\",\"CC\",\"BCC\",\"Thread-Topic\",\"Thread-Index\",\"Message-ID\",\"Date\",\"X-MS-Has-Attach\",\"X-MS-TNEF-Correlator\",\"X-Unsent\",\"In-Reply-To\",\"References\"):\n    del m[h]\nm[\"Subject\"]=P[\"betreff\"]\nif P[\"an\"]:m[\"To\"]=\", \".join(P[\"an\"])\nm[\"X-Unsent\"]=\"1\"\nzeilen=[P[\"anrede\"]]+P[\"text\"]\ndef fill_html(h):\n    h=re.sub(r'charset=iso-8859-1','charset=utf-8',h,flags=re.I)\n    k=h.find(\"Vielen Dank und beste\")\n    kopf,rest=(h[:k],h[k:]) if k>0 else (h,\"\")\n    rx=re.compile(r'(\u003cdiv class=\"p1\"[^>]*>\\s*\u003cspan[^>]*>)(.*?)(\u003c/span>\\s*\u003c/div>)',re.S)\n    ds=list(rx.finditer(kopf))\n    if len(ds)\u003c2:raise SystemExit(\"Vorlage: Anrede/Textzeile nicht gefunden\")\n    import html as H\n    a,b=ds[0],ds[1]\n    neu=a.group(1)+H.escape(zeilen[0])+a.group(3)\n    neu+=kopf[a.end():b.start()]\n    neu+=\"\".join(b.group(1)+H.escape(t)+b.group(3) for t in zeilen[1:])\n    return kopf[:a.start()]+neu+kopf[b.end():]+rest\ndef fill_txt(t):\n    L=t.split(\"\\n\");idx=[i for i,x in enumerate(L) if x.strip()]\n    if len(idx)>=2:\n        L[idx[0]]=zeilen[0];L[idx[1]]=\"\\n\".join(zeilen[1:])\n    return \"\\n\".join(L)\nfor part in m.walk():\n    ct=part.get_content_type()\n    if part.get_filename():continue\n    if ct==\"text/html\":part.set_content(fill_html(part.get_content()),subtype=\"html\",charset=\"utf-8\")\n    elif ct==\"text/plain\":part.set_content(fill_txt(part.get_content()),charset=\"utf-8\")\nhtml_neu=next((x.get_content() for x in m.walk() if x.get_content_type()==\"text/html\" and not x.get_filename()),None)\nif html_neu:html_neu=html_neu.replace('id=\"ms-outlook-mobile-signature\"','id=\"bzp-signatur\"')\ndef esc_as(t):return t.replace(\"\\\\\",\"\\\\\\\\\").replace('\"','\\\\\"')\ndef per_skript():\n    if not html_neu:return False\n    hp=P[\"ziel\"][:-7]+\".html\";open(hp,\"w\",encoding=\"utf-8\").write(html_neu)\n    an=\"\".join(f'make new to recipient at m with properties {{email address:{{address:\"{esc_as(a)}\"}}}}\\n' for a in P[\"an\"])\n    sc=f'''set c to read (POSIX file \"{esc_as(hp)}\") as «class utf8»\ntell application \"Microsoft Outlook\"\nactivate\nset m to make new outgoing message with properties {{subject:\"{esc_as(P[\"betreff\"])}\", content:c}}\n{an}make new attachment at m with properties {{file:(POSIX file \"{esc_as(P[\"pdf\"])}\")}}\nopen m\nend tell'''\n    r=subprocess.run([\"osascript\",\"-\"],input=sc,capture_output=True,text=True,timeout=60)\n    if r.returncode!=0:sys.stderr.write(r.stderr);return False\n    return True\nif per_skript():\n    print(\"ok skript\"+(\" vorlage\" if src else \" ersatz\"))\nelse:\n    m.add_attachment(open(P[\"pdf\"],\"rb\").read(),maintype=\"application\",subtype=\"pdf\",filename=os.path.basename(P[\"pdf\"]))\n    open(P[\"ziel\"],\"wb\").write(m.as_bytes(policy=policy.SMTP))\n    subprocess.run([\"open\",\"-a\",\"Microsoft Outlook\",P[\"ziel\"]],check=True,timeout=30)\n    subprocess.run([\"open\",\"-R\",P[\"pdf\"]],check=False,timeout=30)\n    print(\"ok vorlage\" if src else \"ok ersatz\")\n";
 const MAILFB={html:"<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\"></head><body><div style=\"direction: ltr; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);\"><br></div><div id=\"ms-outlook-mobile-body-separator-line\" dir=\"ltr\"><br></div><div id=\"ms-outlook-mobile-signature\"><div class=\"p1\" style=\"line-height: 200%; margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\"><span style=\"line-height: 200%;\">ANREDE</span></div><div class=\"p1\" style=\"direction: ltr; line-height: 200%; margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);\"><span style=\"line-height: 200%;\">TEXT</span></div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\" dir=\"ltr\"><br></div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\">Vielen Dank und beste Grüße aus Mainz.</div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\"><br>Bei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,<br>mit freundlichen Grüßen</div></div></body></html>",text:"\n\nANREDE\nTEXT\n\nVielen Dank und beste Grüße aus Mainz.\n\nBei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,\nmit freundlichen Grüßen\n"};
 async function mailDraftLocal(g){const D=DESK,rc=recips(g),ML=mailLines(g);
- const home=await D.os.homedir(),dir=home+"/Documents/Bauzeitenplan FBW KurEck",d=new Date(),lbl=g==="all"?ALLT.de:I18N.de.g[g];
- const base=`Bauzeitenplan FBW KurEck – ${lbl} – Stand ${ymd(d)}`.replace(/[:*?"<>|\/]/g," ");
+ const home=await D.os.homedir(),dir=home+"/Documents/Bauzeitenplan "+PSHORT,d=new Date(),lbl=g==="all"?ALLT.de:I18N.de.g[g];
+ const base=`Bauzeitenplan ${PSHORT} – ${lbl} – Stand ${ymd(d)}`.replace(/[:*?"<>|\/]/g," ");
  const pdf=`${dir}/${base}.pdf`,tpl=`${dir}/.mail/${base}.emltpl`,par=`${dir}/.mail/params.json`,scr=`${dir}/.mail/vorlage.py`;
  await D.fs.mkdir(dir+"/.mail",{recursive:true});await D.fs.writeFile(pdf,pdfFromJPEG(await sheetJPEG(g)));
  await D.fs.writeFile(scr,MAILPY,"utf8");
@@ -439,7 +478,7 @@ async function mailDraft(g){if(mailBusy||window.BZP_PORTAL||SOLO)return;
   "Unklar, ob der Entwurf angelegt wurde – bitte in Outlook unter „Entwürfe“ nachsehen.")}
  finally{mailBusy=false}}
 function mailTip(g){const r=recips(g);if(g==="all")return r.length?`Entwurf in Outlook an alle (${r.length}): ${r.map(f=>f.name).join(", ")}`+(BAUHERR.length?"":" – Bauherr fehlt noch"):"Entwurf in Outlook an alle – Empfänger fehlen noch";const f=r[0];return f?`Entwurf in Outlook an ${f.name} – ${f.mail}`:"Entwurf in Outlook – Empfänger fehlt noch"}
-const PRJ="FBW KurEck | Taunusstraße 65183 Wiesbaden";
+const PRJ=KITA?"Ökumenischer Kindergarten | Abeggstraße 37 | Wiesbaden":"FBW KurEck | Taunusstraße 65183 Wiesbaden";
 const EXL={de:{exp:"Export je Gewerk",am:"vormittags",pm:"nachmittags",asof:"Stand",dates:"Termine",ov:"Übersicht",act:"Tätigkeit",tod:"Tageszeit",busy:"Wird erstellt …",fail:"Export hier nicht möglich."},
  en:{exp:"Export per trade",am:"in the morning",pm:"in the afternoon",asof:"As of",dates:"Dates",ov:"Overview",act:"Activity",tod:"Time of day",busy:"Creating …",fail:"Export not possible here."},
  bg:{exp:"Експорт по вид работа",am:"сутрин",pm:"следобед",asof:"Към",dates:"Срокове",ov:"Преглед",act:"Дейност",tod:"Част от деня",busy:"Създава се …",fail:"Експортът тук не е възможен."},
@@ -480,7 +519,7 @@ function sheetAllSVG(){const P=window.__ctx.P,W=1684,H=1190,M=48,ink="#16191c",m
   gr.forEach(v=>{const full=Math.max(...FL.map(f=>fl(f).length))*5.6+4<=v.d*dw-1,bh=Math.max(10,Math.min(20,RH-10)),fz=Math.min(12,bh-4);
    o+=`<text x="${M+22}" y="${y+RH/2+5}" font-size="14" fill="${v.w?mute:ink}">${esc(tn(v))}</text>`;
    P[v.id].forEach(r=>{const x=X(r.s),w=(r.e-r.s-r.add)*dw,by=y+(RH-bh)/2;o+=`<rect x="${x+.5}" y="${by}" width="${Math.max(1,w-1)}" height="${bh}" rx="2" fill="${v.w?"url(#wt)":C[g]}"/>`;if(r.add)o+=`<rect x="${x+w}" y="${by+bh*.28}" width="${Math.max(1,r.add*dw-1)}" height="${bh*.44}" rx="1.5" fill="#d4211c"/>`;
-    if(!v.w&&w>=11)o+=`<text x="${x+w/2}" y="${by+bh/2+fz*0.36}" font-size="${fz}" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):String(r.f))}</text>`});
+    if(!v.w&&w>=11)o+=`<text x="${x+w/2}" y="${by+bh/2+fz*0.36}" font-size="${fz}" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):(KITA?"":String(r.f)))}</text>`});
    y+=RH});
   o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${mute}"/>`});
  o+=`</svg>`;return{svg:o,W,H}}
@@ -496,7 +535,7 @@ function sheetSVG(g){if(g==="all")return sheetAllSVG();const P=window.__ctx.P,W=
  y+=40;o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${ink}" stroke-width="1.5"/>`;
  rows.forEach(v=>{const full=Math.max(...FL.map(f=>fl(f).length))*6+4<=v.d*dw-1;o+=`<text x="${M}" y="${y+17}" font-size="14" fill="${v.w?mute:ink}">${esc(tn(v))}</text>`;
   P[v.id].forEach(r=>{const x=X(r.s),w=(r.e-r.s-r.add)*dw;o+=`<rect x="${x+.5}" y="${y+4}" width="${Math.max(1,w-1)}" height="${RH-8}" rx="2" fill="${v.w?"url(#wt)":C[g]}"/>`;if(r.add)o+=`<rect x="${x+w}" y="${y+4+(RH-8)*.28}" width="${Math.max(1,r.add*dw-1)}" height="${(RH-8)*.44}" rx="1.5" fill="#d4211c"/>`;
-   if(!v.w&&w>=12)o+=`<text x="${x+w/2}" y="${y+16}" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):String(r.f))}</text>`});
+   if(!v.w&&w>=12)o+=`<text x="${x+w/2}" y="${y+16}" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):(KITA?"":String(r.f)))}</text>`});
   y+=RH;o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${line}"/>`});
  y+=30;const c0=150,cw=(W-2*M-c0)/work.length,rh=Math.min(34,(H-M-y-34)/FL.length),fs=cw<230?12:14;
  o+=`<rect x="${M}" y="${y}" width="${W-2*M}" height="34" fill="${ink}"/><text x="${M+10}" y="${y+22}" font-size="14" font-weight="700" fill="#fff">${esc(flL())}</text>`;
@@ -516,7 +555,7 @@ function pdfFromJPEG({jpg,w,h}){const enc=new TextEncoder(),parts=[],offs=[];let
  const xr=len;let t="xref\n0 6\n0000000000 65535 f \n";for(let i=1;i<=5;i++)t+=String(offs[i]).padStart(10,"0")+" 00000 n \n";add(t+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
  const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length}return out}
 let DLX=null;
-const fname=(g,ext)=>`Kureck Flure – ${gnx(g)} – ${XL().dates} ${XL().asof} ${ymd(new Date())}.${ext}`.replace(/[\\\/:*?"<>|]/g," ");
+const fname=(g,ext)=>`${PFILE} – ${gnx(g)} – ${XL().dates} ${XL().asof} ${ymd(new Date())}.${ext}`.replace(/[\\\/:*?"<>|]/g," ");
 async function doExport(g,kind){if(window.BZP_ALLOW&&g!=="all"&&!BZP_ALLOW.includes(g))return;const m={set textContent(t){toast(t)}};m.textContent=XL().busy;
  try{const data=pdfFromJPEG(await sheetJPEG(g));if(!DLX&&!SOLO)throw{code:"unavailable"};await saveFile(fname(g,kind),data,"application/pdf");m.textContent=""}
  catch(e){m.textContent=e&&e.code==="declined"?"":XL().fail}}
@@ -533,15 +572,19 @@ window.__bzp={setMK(n){MK=n;render()},sheetSVG,sheetJPEG,pdfFromJPEG,cellTxt,mai
 const ro=new ResizeObserver(()=>render());
 $("todon").textContent=TODO.length;$("todolist").innerHTML=TODO.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
 $("todobtn").addEventListener("click",()=>{const p=$("todopop");p.hidden=!p.hidden;$("todobtn").setAttribute("aria-expanded",String(!p.hidden))});
+let PJGO=false;const pjgo=()=>{if(PJGO)return;PJGO=true;location.reload()};
+document.querySelectorAll(".pjb").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.p===PID));b.addEventListener("click",()=>{if(b.dataset.p===PID)return;location.hash=b.dataset.p;setTimeout(pjgo,250)})});
+addEventListener("hashchange",()=>{if((location.hash==="#kita")!==KITA)pjgo()});
+if(KITA){document.title="Bauzeitenplan Kita Abeggstraße – Kinderbad";const pj=document.querySelector(".proj");if(pj)pj.textContent=PRJ;HINT.de="Pfeile zeigen, was aufeinander folgt. Auf einen Balken zeigen oder tippen zeigt die Details.";HINT.en="Arrows show what follows what. Point at or tap a bar for details.";$("vtext").placeholder="z. B. Fliesenleger braucht zwei Tage länger. Maler ist fertig.";$("chart").setAttribute("aria-label","Balkenplan Kinderbad Kita Abeggstraße")}
 setLang();render();ro.observe($("chart").parentElement);setTimeout(optInit,0);
-if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch("daten.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const e=d.einstellungen;if(e){if(e.start)st.start=String(e.start);st.sat=!!e.sat;st.mode=e.mode==="fluss"?"fluss":"direkt";VOFF=[0,1,2,3,4].includes(+e.variante)?+e.variante:0;VAR=VOFF}
+if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch(KITA?"daten-kita.json":"daten.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const e=d.einstellungen;if(e){if(e.start)st.start=String(e.start);st.sat=!!e.sat;st.mode=e.mode==="fluss"?"fluss":"direkt";VOFF=[0,1,2,3,4].includes(+e.variante)?+e.variante:0;VAR=VOFF}
  if(Array.isArray(d.meldungen))mel=d.meldungen.filter(m=>V.some(v=>v.id===m.v)&&(FL.includes(+m.g)||(m.art==="dauer"&&+m.g===-1))).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()}).catch(()=>{});
  load();setInterval(load,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 
 // Sprachmeldung (nur Admin im Artifact): sprechen → Claude fasst zusammen → bestätigen → db "meldungen"
 let SAMPLE=null,DICT=null,VREC=false,VPROP=null,VBASE="";
 const MICSVG='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const flz=f=>f?f+".OG":"EG";
+const flz=f=>KITA?"Bad":f?f+".OG":"EG";
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition||null;let SR=null,SROK=!!SRC;
 function vmode(){return DICT?"dict":SROK?"sr":"keys"}
 // ---------- Lücken & Versionen (nur Admin)
@@ -566,11 +609,13 @@ function optRender(){const S=[0,1,2,3,4].map(vstats),maxT=Math.max(...S.map(x=>x
 function optState(){const s=$("optstate");s.textContent="";if(VPREV!==null&&VPREV!==VOFF){s.append("Vorschau: ");const b=document.createElement("b");b.textContent=VNAME[VPREV];s.append(b," – noch nicht festgelegt.");const fx=document.createElement("button");fx.className="fx";fx.type="button";fx.textContent="Festlegen";fx.onclick=optFix;const bk=document.createElement("button");bk.className="bk";bk.type="button";bk.textContent="Zurück";bk.onclick=()=>{VPREV=null;VAR=VOFF;render();optState();if(!$("opt").hidden)optRender()};s.append(fx,bk)}
  else{s.append("Festgelegt: ");const b=document.createElement("b");b.textContent=VNAME[VOFF];s.append(b)}
  const S0=vstats(VOFF);const n=(S0.idle>1?1:0)+SHORT.filter((_,i)=>S0.vis[i]>4).length;$("optbtn").textContent=n?`⚡ Lücken & Optimierung (${n})`:"⚡ Optimierung"}
-async function optFix(){if(!db||VPREV===null)return;const v=VPREV;try{await db.doc("plan/einstellungen").set({start:st.start,sat:st.sat,mode:st.mode,variante:v});VOFF=v;VPREV=null;VAR=v;render();optState();if(!$("opt").hidden)optRender();toast(`Festgelegt: ${VNAME[v]}. Auf den öffentlichen Link übertrage ich es noch.`)}catch(e){toast("Festlegen hat nicht geklappt – bitte noch einmal.")}}
-function optInit(){if(SOLO||window.BZP_PORTAL)return;$("optbar").hidden=false;optState();
+async function optFix(){if(!db||VPREV===null)return;const v=VPREV;try{await db.doc(NS+"plan/einstellungen").set({start:st.start,sat:st.sat,mode:st.mode,variante:v});VOFF=v;VPREV=null;VAR=v;render();optState();if(!$("opt").hidden)optRender();toast(`Festgelegt: ${VNAME[v]}. Auf den öffentlichen Link übertrage ich es noch.`)}catch(e){toast("Festlegen hat nicht geklappt – bitte noch einmal.")}}
+function optInit(){if(SOLO||window.BZP_PORTAL||KITA)return;$("optbar").hidden=false;optState();
  $("optbtn").addEventListener("click",()=>{$("opt").hidden=false;optRender()});$("optx").addEventListener("click",()=>{$("opt").hidden=true});
  $("optcards").addEventListener("click",e=>{const b=e.target.closest(".vcard");if(!b)return;const v=+b.dataset.v;VPREV=v===VOFF?null:v;VAR=v;render();optState();optRender();if(isMob())$("opt").hidden=true})}
-function voiceInit(){if(SOLO||window.BZP_PORTAL||!db||!SAMPLE)return;$("vfab").hidden=false;
+// Sprachmeldung abgeschaltet (Vorgabe Evaggelos 2026-12-03: „nimm die Diktierfunktion wieder raus“). Wieder an: VOICE=true.
+const VOICE=false;
+function voiceInit(){if(!VOICE||SOLO||window.BZP_PORTAL||!db||!SAMPLE)return;$("vfab").hidden=false;
  if(DICT){DICT.onPartial(({text})=>{$("vtext").value=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();vchk()});DICT.onFinal(({text})=>{VBASE=(VBASE+(VBASE&&text?" ":"")+(text||"")).trim();$("vtext").value=VBASE;vchk()});
   DICT.onState(({state,reason})=>{const was=VREC;VREC=state==="listening";vmicUI();if(was&&!VREC&&reason!=="hidden")vauto()})}
  vhintUI();vmicUI()}
@@ -599,7 +644,7 @@ $("vgo").addEventListener("click",vauswerten);
 function vprompt(txt){const P=window.__ctx.P,d=new Date(),deg=I18N.de.g;
  const rows=V.filter(v=>!v.w).map(v=>`${v.id} | ${deg[v.g]} | ${v.n} | Plandauer je Geschoss ${v.d} AT | `+FL.map((f,k)=>{const r=P[v.id][k];return `${flz(f)} ${de(dS(r.s))}–${de(dE(r.e))}`}).join("; "));
  const old=mel.length?mel.map(m=>`${m.v} ${+m.g===-1?"alle Geschosse":flz(m.g)} ${m.art}${m.art==="verzug"?" +"+m.tage+" AT":m.art==="dauer"?" "+m.tage+" AT je Geschoss":""}${m.datum?" ("+m.datum+")":""}`).join("; "):"keine";
- return `Du bist Assistent der Bauleitung für den Bauzeitenplan FBW KurEck (Allgemeinflure 1.–20. Stock). Heute ist ${de(d)}${d.getFullYear()}.
+ return `Du bist Assistent der Bauleitung für den Bauzeitenplan ${PSHORT} (${PNAME}). Heute ist ${de(d)}${d.getFullYear()}.
 Der Bauleiter (Admin) hat per Sprache eine Anweisung gegeben (Spracherkennung, kann Hörfehler enthalten). Was er sagt, wird umgesetzt – auch wenn er Infos von Firmen weitergibt („Fabian hat mitgeteilt …“):
 """${txt}"""
 
@@ -614,7 +659,7 @@ Wandle die Aussage in Meldungen um. Arten:
 - "begonnen": Tätigkeit in diesem Geschoss hat angefangen.
 - "dauer": die Tätigkeit braucht künftig eine andere Dauer je Geschoss (z. B. „Reinigung braucht jeweils zwei Tage“). tage = NEUE Dauer je Geschoss in Arbeitstagen; g = -1 für alle Geschosse, sonst die Geschosszahl. Der Plan zeigt den Mehraufwand rot und verschiebt alles Abhängige.
 Regeln:
-- Nur ids und Geschosse aus der Liste. g ist eine Zahl: 0 = EG, 1–20 = OG.
+${KITA?"- Nur ids aus der Liste. Es gibt nur einen Bereich (das Bad): g ist immer 0; \"dauer\" gilt für das Bad.":"- Nur ids und Geschosse aus der Liste. g ist eine Zahl: 0 = EG, 1–20 = OG."}
 - Nennt der Admin nur das Gewerk, nimm dessen Tätigkeit, die heute läuft oder als nächste ansteht. Nennt er kein Geschoss, nimm das Geschoss, in dem dieses Gewerk heute arbeitet bzw. als nächstes anfängt.
 - Liegt ein Gewerk insgesamt X Tage zurück, ist das EINE Verzug-Meldung im aktuellen Geschoss; die folgenden Geschosse verschieben sich von selbst. Mehrere Verzug-Meldungen nur, wenn ausdrücklich je Geschoss eine Verlängerung genannt wird.
 - "fertig bis zum 5. OG" o. ä. = je Geschoss eine fertig-Meldung.
@@ -646,16 +691,16 @@ function vshow(R){const box=$("vres");box.textContent="";const el=(t,c,x)=>{cons
  $("vact").hidden=true}
 async function vsave(R){if(!db)return;R.ids=[];const t0=Date.now();
  try{for(let i=0;i<R.items.length;i++){const m=R.items[i],id="m"+t0.toString(36)+i+Math.random().toString(36).slice(2,5);
-   await db.doc("meldungen/"+id).set({v:m.v,g:m.g,art:m.art,tage:m.tage,datum:ymd(new Date()),notiz:m.notiz,ts:t0+i,quelle:"sprache",text:R.txt.slice(0,500)});R.ids.push(id)}
+   await db.doc(NS+"meldungen/"+id).set({v:m.v,g:m.g,art:m.art,tage:m.tage,datum:ymd(new Date()),notiz:m.notiz,ts:t0+i,quelle:"sprache",text:R.txt.slice(0,500)});R.ids.push(id)}
   const ok=document.createElement("p");ok.className="vsum";ok.textContent="✓ Im Plan eingetragen.";$("vres").appendChild(ok);$("vact").hidden=false;$("vtext").value="";VBASE="";vchk()}
  catch(e){const p=document.createElement("p");p.className="vq";p.textContent="Eintragen hat nicht geklappt – bitte noch einmal sprechen.";$("vres").appendChild(p)}}
 $("vok").addEventListener("click",async()=>{const R=VPROP;if(!R||!R.ids||!R.ids.length||!db)return;$("vok").disabled=true;
- try{for(const id of R.ids)await db.doc("meldungen/"+id).delete();toast("Rückgängig gemacht.");vreset()}
+ try{for(const id of R.ids)await db.doc(NS+"meldungen/"+id).delete();toast("Rückgängig gemacht.");vreset()}
  catch(e){toast("Rückgängig hat nicht geklappt – bitte mir Bescheid geben.")}finally{$("vok").disabled=false}});
 (async()=>{try{if(!window.claude||!claude.use)return;db=await claude.use("db");if(!db)return;const timer=setTimeout(()=>{},10000);
- db.doc("plan/einstellungen").onSnapshot(s=>{if(s.exists){const d=s.data();if(d.start)st.start=String(d.start);st.sat=!!d.sat;st.mode=d.mode==="fluss"?"fluss":"direkt";VOFF=[0,1,2,3,4].includes(+d.variante)?+d.variante:0;if(VPREV===null)VAR=VOFF;render();if(!SOLO&&!window.BZP_PORTAL){optState();if(!$("opt").hidden)optRender()}}},()=>{});
+ db.doc(NS+"plan/einstellungen").onSnapshot(s=>{if(s.exists){const d=s.data();if(d.start)st.start=String(d.start);st.sat=!!d.sat;st.mode=d.mode==="fluss"?"fluss":"direkt";VOFF=[0,1,2,3,4].includes(+d.variante)?+d.variante:0;if(VPREV===null)VAR=VOFF;render();if(!SOLO&&!window.BZP_PORTAL){optState();if(!$("opt").hidden)optRender()}}},()=>{});
  startBeat();db.doc("relay/mac").onSnapshot(x=>{RELAY=x.exists?+(x.data().ts)||0:0},()=>{});db.collection("mailauftraege").onSnapshot(x=>{onAuftraege(x)},()=>{});
- db.collection("meldungen").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);mel=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>V.some(v=>v.id===m.v)&&(FL.includes(+m.g)||(m.art==="dauer"&&+m.g===-1))).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()},()=>clearTimeout(timer));
+ db.collection(NS+"meldungen").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);mel=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>V.some(v=>v.id===m.v)&&(FL.includes(+m.g)||(m.art==="dauer"&&+m.g===-1))).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()},()=>clearTimeout(timer));
  Promise.all([claude.use("sample"),claude.use("dictation")]).then(([a,b])=>{SAMPLE=a;DICT=b;voiceInit()}).catch(()=>{})
 }catch(e){}})();
 }
