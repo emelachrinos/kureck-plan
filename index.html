@@ -126,6 +126,8 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 .pjrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--mute)}.pjrow[hidden]{display:none}
 .pjrow{flex-wrap:wrap}.pjb{font:600 15px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}.pjb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pub .pjrow{display:none!important}
+#start{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:24px}#start[hidden]{display:none}.st-in{text-align:center}.st-t{margin:0 0 14px;font-size:15px;color:var(--mute)}.st-row{justify-content:center;gap:12px}.st-row .pjb{font-size:18px;padding:12px 22px;min-height:52px}
+.pub #start{display:none!important}
 .pub .mailp,.pub #shmail,.pub #sheets,.pub .todo,.pub #appline{display:none!important}.pub h1{padding-right:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -156,6 +158,7 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 </section>
 
 <section class="band" id="alerts" hidden></section>
+<div id="start" hidden><div class="st-in"><p class="st-t">Bauzeitenplan · Projekt wählen</p><div class="pjrow st-row" role="group" aria-label="Projekt wählen"><button type="button" class="pjb" data-p="kureck">FBW KurEck</button><button type="button" class="pjb" data-p="kita">Kita Abeggstraße</button></div></div></div>
 <aside id="opt" hidden aria-labelledby="optt"><div class="op-h"><h3 id="optt">Lücken &amp; Optimierung</h3><button type="button" id="optx" aria-label="Schließen">×</button></div><div id="optgaps"></div><div id="optcards"></div><p class="note">Antippen zeigt die Version als Vorschau im Plan (auch in den PDFs). Offiziell wird sie erst mit „Festlegen“ – nach Absprache mit den Firmen.</p></aside>
 <button type="button" id="vfab" hidden aria-label="Stand per Sprache melden"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <div id="vsheet" hidden><div class="vs" role="dialog" aria-modal="true" aria-labelledby="vtitle"><h3 id="vtitle">Stand melden</h3><p class="vh" id="vhint"></p><textarea id="vtext" placeholder="z. B. Maler im 7. OG braucht zwei Tage länger. Trockenbau 9. OG ist fertig."></textarea><div class="vrow"><button type="button" class="vrec" id="vmic"></button><button type="button" class="vb1" id="vgo" disabled>Eintragen</button></div><div id="vres" aria-live="polite"></div><div class="vrow" id="vact" hidden><button type="button" class="vb2" id="vok">Rückgängig</button><button type="button" class="vb1" id="vno">Fertig</button></div><div class="vrow"><button type="button" class="vb2" id="vx">Schließen</button></div></div></div>
@@ -572,9 +575,15 @@ window.__bzp={setMK(n){MK=n;render()},sheetSVG,sheetJPEG,pdfFromJPEG,cellTxt,mai
 const ro=new ResizeObserver(()=>render());
 $("todon").textContent=TODO.length;$("todolist").innerHTML=TODO.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
 $("todobtn").addEventListener("click",()=>{const p=$("todopop");p.hidden=!p.hidden;$("todobtn").setAttribute("aria-expanded",String(!p.hidden))});
+// Startseite (Wunsch Evaggelos 2026-12-03): beim Öffnen immer zuerst die Projektwahl; nach einer Wahl lädt die Seite direkt den Plan.
 let PJGO=false;const pjgo=()=>{if(PJGO)return;PJGO=true;location.reload()};
-document.querySelectorAll(".pjb").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.p===PID));b.addEventListener("click",()=>{if(b.dataset.p===PID)return;location.hash=b.dataset.p;setTimeout(pjgo,250)})});
-addEventListener("hashchange",()=>{if((location.hash==="#kita")!==KITA)pjgo()});
+const pick=p=>{try{sessionStorage.setItem("bzp-pick",p)}catch(e){}};
+const PICKED=(()=>{try{const x=sessionStorage.getItem("bzp-pick");sessionStorage.removeItem("bzp-pick");return x}catch(e){return "?"}})();
+const NAVT=((performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{}).type;
+if(!SOLO&&!window.BZP_PORTAL&&(PICKED==="?"?NAVT!=="reload":PICKED!==PID))$("start").hidden=false;
+document.querySelectorAll("#pjrow .pjb").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===PID)));
+document.querySelectorAll(".pjb").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.p;if(p===PID){$("start").hidden=true;return}pick(p);location.hash=p;setTimeout(pjgo,250)}));
+addEventListener("hashchange",()=>{if((location.hash==="#kita")!==KITA){pick(location.hash==="#kita"?"kita":"kureck");pjgo()}});
 if(KITA){document.title="Bauzeitenplan Kita Abeggstraße – Kinderbad";const pj=document.querySelector(".proj");if(pj)pj.textContent=PRJ;HINT.de="Pfeile zeigen, was aufeinander folgt. Auf einen Balken zeigen oder tippen zeigt die Details.";HINT.en="Arrows show what follows what. Point at or tap a bar for details.";$("vtext").placeholder="z. B. Fliesenleger braucht zwei Tage länger. Maler ist fertig.";$("chart").setAttribute("aria-label","Balkenplan Kinderbad Kita Abeggstraße")}
 setLang();render();ro.observe($("chart").parentElement);setTimeout(optInit,0);
 if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch(KITA?"daten-kita.json":"daten.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const e=d.einstellungen;if(e){if(e.start)st.start=String(e.start);st.sat=!!e.sat;st.mode=e.mode==="fluss"?"fluss":"direkt";VOFF=[0,1,2,3,4].includes(+e.variante)?+e.variante:0;VAR=VOFF}
