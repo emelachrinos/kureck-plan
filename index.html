@@ -118,7 +118,7 @@ pre.msg{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6
   <p class="note" id="t_hint"></p>
   <p class="note" id="appline" hidden><button type="button" class="small" id="appbtn"></button> <span id="apptxt"></span></p>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sheett"><div class="sh-t" id="sheett"></div><div class="sh-s" id="sheets"></div><button type="button" id="shpdf">PDF</button><button type="button" id="shmail">Mail</button><button type="button" id="shx" class="sec">Schließen</button></div></div>
+  <div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sheett"><div class="sh-t" id="sheett"></div><div class="sh-s" id="sheets"></div><button type="button" id="shpdf">PDF</button><button type="button" id="shshare"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7.5h14V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Weiterleiten · WhatsApp</button><button type="button" id="shmail">Mail</button><button type="button" id="shx" class="sec">Schließen</button></div></div>
 </section>
 
 <section class="band" id="alerts" hidden></section>
@@ -284,10 +284,11 @@ $("chart").addEventListener("mouseleave",()=>{hov=null;showLinks()});
 const chartClick=e=>{const x=e.target.closest(".xg");if(x){if(isMob()){openSheet(x.dataset.g);return}if(e.target.closest(".mailp")){mailDraft(x.dataset.g);return}if(e.target.closest(".pdfp")){doExport(x.dataset.g,"pdf");return}const was=x.classList.contains("open");document.querySelectorAll("#chart .xg.open").forEach(o=>o.classList.remove("open"));if(!was)x.classList.add("open");return}document.querySelectorAll("#chart .xg.open").forEach(o=>o.classList.remove("open"));const b=e.target.closest("g.b");pin=b&&pin!==+b.dataset.k?+b.dataset.k:null;showLinks()};
 $("chart").addEventListener("click",chartClick);$("chartl").addEventListener("click",chartClick);
 $("chartl").addEventListener("keydown",e=>{const x=e.target.closest&&e.target.closest(".xg");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSheet(x.dataset.g)}});
-let SHG=null;function openSheet(g){SHG=g;const col=g==="all"?"#16191c":C[g];$("sheett").textContent=g==="all"?gnx("all"):gn(g);const rc=recips(g);$("sheets").textContent=rc.length?"Mail an: "+rc.map(f=>f.name).join(", "):"Noch keine Firma mit Adresse hinterlegt";$("shpdf").style.background=col;$("shmail").style.background=col;$("sheet").hidden=false}
+let SHG=null;function openSheet(g){SHG=g;const col=g==="all"?"#16191c":C[g];$("sheett").textContent=g==="all"?gnx("all"):gn(g);const rc=recips(g);$("sheets").textContent=rc.length?"Mail an: "+rc.map(f=>f.name).join(", "):"Noch keine Firma mit Adresse hinterlegt";$("shpdf").style.background=col;$("shshare").style.background=col;$("shmail").style.background=col;$("sheet").hidden=false}
 function closeSheet(){$("sheet").hidden=true}
 $("shpdf").addEventListener("click",()=>{const g=SHG;closeSheet();doExport(g,"pdf")});
 $("shmail").addEventListener("click",()=>{const g=SHG;closeSheet();mailDraft(g)});
+$("shshare").addEventListener("click",()=>{const g=SHG;closeSheet();sharePdf(g)});
 $("shx").addEventListener("click",closeSheet);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 function legend(){$("legend").innerHTML=Object.keys(G).map(k=>`<span><i style="background:${C[k]}"></i>${esc(G[k])}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(45deg,#9aa3ad 0 1px,transparent 1px 4px);border:1px solid #9aa3ad"></i>Trocknen (Wartezeit)</span><span><i style="background:repeating-linear-gradient(45deg,#d4211c 0 3px,#f08a86 3px 5px)"></i>Verlängerung</span><span><i style="border:1px dashed #5d6670"></i>ursprünglicher Termin</span><span>Zahl im Balken = Geschoss, ✓ = fertig</span>`}
 const HINT={"de": "Pfeile zeigen, was in einem Geschoss aufeinander folgt. Auf einen Balken zeigen oder tippen wechselt das Geschoss.", "en": "Arrows show what follows what on one floor. Point at or tap a bar to switch floors.", "bg": "Стрелките показват последователността на работите на един етаж. Посочете или докоснете лента, за да смените етажа.", "ru": "Стрелки показывают последовательность работ на одном этаже. Наведите или нажмите на полосу, чтобы сменить этаж.", "tr": "Oklar bir katta işlerin sırasını gösterir. Katı değiştirmek için bir çubuğun üzerine gelin veya dokunun.", "pl": "Strzałki pokazują kolejność prac na jednym piętrze. Wskaż lub dotknij pasek, aby zmienić piętro.", "hr": "Strelice pokazuju redoslijed radova na jednom katu. Pokažite ili dodirnite traku za promjenu kata.", "ro": "Săgețile arată ordinea lucrărilor pe un etaj. Indicați sau atingeți o bară pentru a schimba etajul.", "sq": "Shigjetat tregojnë radhën e punëve në një kat. Tregoni ose prekni një shirit për të ndërruar katin.", "el": "Τα βέλη δείχνουν τη σειρά των εργασιών σε έναν όροφο. Δείξτε ή πατήστε μια μπάρα για να αλλάξετε όροφο.", "ary": "الفلاشات كيبينو شنو كيجي من بعد شنو فنفس الطابق. حط الصبع ولا الفأرة على شي خط باش تبدل الطابق."};
@@ -321,6 +322,14 @@ const SOLO=!window.claude;
 async function saveFile(name,data,type){if(DLX)return DLX.save({filename:name,data});
  const f=new File([data],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")throw{code:"declined"}}}
  const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function sharePdf(g){if(window.BZP_ALLOW&&g!=="all"&&!BZP_ALLOW.includes(g))return;toast(XL().busy);
+ try{const pdf=pdfFromJPEG(await sheetJPEG(g)),name=fname(g,"pdf"),d=new Date();const f=new File([pdf],name,{type:"application/pdf"});
+  const t=`Bauzeitenplan FBW KurEck – ${gnx(g)} (Stand ${de(d)}${d.getFullYear()})`;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:t});toast("")}catch(e){toast("")}return}
+  if(!DLX&&!SOLO)throw{code:"unavailable"};
+  if(DLX)await DLX.save({filename:name,data:pdf});else{const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+  toast("Weiterleiten geht hier nicht direkt – PDF ist gespeichert. In WhatsApp über die Büroklammer anhängen.")}
+ catch(e){toast(e&&e.code==="declined"?"":"PDF konnte nicht erstellt werden.")}}
 let MCP=null,mailBusy=false,DINST=null,DST="",RELAY=0,AUF=null,beatOn=false;
 async function shareMail(g){toast("PDF wird erstellt …");const pdf=pdfFromJPEG(await sheetJPEG(g)),name=fname(g,"pdf"),ML=mailLines(g),rc=recips(g);
  const txt=[ML.anrede,...ML.text,"","Vielen Dank und beste Grüße aus Mainz."].join("\n");
