@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KurEck Plan">
+<meta name="theme-color" content="#16191c">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<title>Bauzeitenplan FBW KurEck – Allgemeinflure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchtern wie ein Bauleitungsblatt, knapp, auf der Baustelle lesbar.
+   IDEA: das Terminblatt im Baucontainer – Kopf, Balkenplan, darunter Meldungen.
+   PICTURE: Takt-Balkenplan, Geschossfolge in jedem Balken, Verzug als rote Verlängerung.
+   COLOUR and TYPE: weißes Planpapier, Tusche, eine Farbe je Leistungsbereich, Signalrot für Verzug; Barlow Condensed + Barlow.
+   LAYOUT: Kopfzeile mit Endtermin, Balkenplan volle Breite, Hinweisband, dann Meldung | Wer-wann-wo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171a);--ink:light-dark(#16191c,#e8eaec);--mute:light-dark(#5d6670,#9aa3ad);--line:light-dark(#dfe3e7,#2c3238);--soft:light-dark(#f3f5f7,#1c2024);--red:light-dark(#d4211c,#ff5a52);--ok:light-dark(#1d7a46,#4cc483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px);padding-right:150px}@media(max-width:600px){h1{padding-right:0;padding-top:40px}}h2{font-size:24px;margin-bottom:12px}
+.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.sub{color:var(--mute);margin-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 8px;font-size:14px;color:var(--mute)}
+.bar label{display:flex;gap:6px;align-items:center}
+.chartwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+#chart{display:block}
+#chart text{font-family:Barlow,sans-serif}
+#chart.focus g.b{opacity:.25}#chart.focus g.b.on{opacity:1}#chart g.b{cursor:pointer}
+#chart .xg{cursor:pointer}#chart:not(.dlok) .pdfp{display:none}#chart:not(.mcpok) .mailp{display:none}#chart:not(.dlok):not(.mcpok) .xg{display:none}#chart .xg:focus{outline:none}#chart .xg:focus-visible .tri{stroke:#2b6cb0;stroke-width:2}
+#chart .tri{transform-box:fill-box;transform-origin:center}#chart .pill{opacity:0;transform:translateX(-10px);pointer-events:none}
+#chart .xg:hover .tri,#chart .xg.open .tri,#chart .xg:focus-visible .tri{transform:rotate(90deg)}#chart .xg:hover .pill,#chart .xg.open .pill,#chart .xg:focus-visible .pill{opacity:1;transform:none;pointer-events:all}
+@media (prefers-reduced-motion:no-preference){#chart .tri,#chart .pill{transition:transform .18s ease,opacity .18s ease}}
+@media (prefers-reduced-motion:no-preference){#chart g.b{transition:opacity .15s}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.alert{border-left:6px solid var(--red);background:var(--soft);padding:14px 16px;margin-bottom:14px;border-radius:4px}
+.alert h3{margin:0 0 6px;font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
+.aff{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.aff.done{opacity:.5}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea,button{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:10px 6px;cursor:pointer;color:var(--ink);font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.small{min-height:36px;padding:6px 10px;font-size:14px}
+.note{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 14px "Barlow Condensed",sans-serif;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.lb{font-size:13px;color:var(--mute)}
+.plus{color:var(--red);font-weight:600}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:start}
+.log{list-style:none;margin:0;padding:0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+pre.msg{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6px;font:14px/1.45 Barlow,sans-serif;margin:6px 0 0}
+.scroll{overflow-x:auto}
+.lp{position:relative;display:inline-block;vertical-align:11px;white-space:nowrap;margin-left:10px}
+.lbtn{display:inline-block;vertical-align:baseline;font:500 17px/1 Barlow,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 12px 7px;min-height:0;background:var(--bg)}.lbtn>*{vertical-align:baseline}.lbtn>svg{margin-left:6px;vertical-align:1px}
+.lbtn:hover{color:var(--ink);border-color:var(--mute)}#lflag{display:inline-block;line-height:0;margin-right:8px;vertical-align:-2px}#lflag svg{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.lmenu{position:absolute;left:0;top:0;z-index:30;display:grid;gap:2px;min-width:250px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px}.lmenu[hidden]{display:none}
+.flag{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;min-height:40px;border:0;border-radius:6px;background:none;font:400 16px/1.2 Barlow,sans-serif;color:var(--ink);text-align:left;cursor:pointer}.flag:hover{background:var(--soft)}
+.flag svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.flag.on{background:var(--soft);font-weight:600}.flag.na svg{opacity:.45}
+.hr{display:grid;justify-items:end;gap:10px;text-align:right;margin-left:auto}@media(max-width:600px){.hr{justify-items:start;text-align:left;margin-left:0}}
+.proj{font:700 clamp(20px,2.2vw,26px)/1.1 "Barlow Condensed",sans-serif}
+#chartl{display:none}#sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}#sheet[hidden]{display:none}#sheet .sh{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.2)}#sheet .sh-t{font-size:19px;font-weight:700;margin:0 4px 2px}#sheet .sh-s{font-size:14px;color:var(--mute);margin:0 4px 14px}#sheet button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:12px;font:600 17px/1 Barlow,system-ui,sans-serif;color:#fff;cursor:pointer}#sheet button.sec{background:var(--soft);color:var(--ink)}@media (pointer:coarse) and (max-height:600px){h1{font-size:20px!important;padding-top:0!important}.band{padding:10px max(3vw,12px) 12px}.head{gap:4px 24px;padding-bottom:8px}.sub{margin-top:2px;font-size:13px!important}.todo{top:6px;right:8px}}@media (max-width:640px),(pointer:coarse) and (max-height:600px){h1{font-size:21px!important;line-height:1.15;padding-top:0!important;padding-right:96px!important}.lp{vertical-align:2px;margin-left:6px}.lbtn{font-size:14px;padding:5px 9px 4px}.todo{top:calc(8px + env(safe-area-inset-top));right:10px}.todo>button{padding:5px 10px;font-size:14px}.todo>button b{min-width:20px;height:20px;font-size:12px}.head{gap:2px;padding-bottom:8px}.head .hr{display:none}.band{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(90px + env(safe-area-inset-bottom))}.sub{font-size:14px}.proj{font-size:15px}.chartwrap{display:grid;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#chart,#chartl{grid-area:1/1}#chartl{display:block;position:sticky;left:0;z-index:2;box-shadow:3px 0 6px rgba(0,0,0,.10)}#chart .pill,#chartl .pill{display:none}.toast{bottom:calc(16px + env(safe-area-inset-bottom));font-size:16px}}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px}.toast[hidden]{display:none}
+.todo{position:fixed;top:12px;right:12px;z-index:20;display:grid;justify-items:end;gap:8px;max-width:min(380px,calc(100vw - 24px))}
+.todo>button{background:#f2b705;color:#16191c;border:0;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:8px 16px}
+.todo>button b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#16191c;color:#f2b705;margin-left:6px;font-size:14px}
+.todo .pop{background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:14px 16px;font-size:15px}
+.todo .pop h3{margin:0 0 6px;font:700 20px/1.2 "Barlow Condensed",sans-serif}
+.todo ol{margin:0;padding-left:20px}.todo li{margin:6px 0}.todo li span{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row2{grid-template-columns:minmax(0,1fr)}.aff{grid-template-columns:minmax(0,1fr)}}
+@media print{.noprint,.todo{display:none!important}.chartwrap{overflow:visible;border:0}body{font-size:12px}}
+@media (prefers-reduced-motion:no-preference){.seg rect.nw{transition:opacity .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="todo" id="todo">
+  <button type="button" id="todobtn" aria-expanded="false" aria-controls="todopop">Fehlt noch<b id="todon"></b></button>
+  <div class="pop" id="todopop" hidden>
+    <h3>Damit der Plan gut funktioniert, fehlt noch:</h3>
+    <ol id="todolist"></ol>
+  </div>
+</div>
+<section class="band">
+  <div class="head">
+    <div>
+      <h1><span id="t_title">Bauzeitenplan FBW KurEck – Allgemeinflure 1–20 Stock</span> <span class="lp"><button type="button" class="lbtn" id="lbtn" aria-haspopup="true" aria-expanded="false" aria-controls="langs"><span id="lflag"></span><span id="langname">Deutsch</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="lmenu" id="langs" role="group" aria-label="Sprache" hidden><button type="button" class="flag" data-lang="sq" title="Albanisch" aria-label="Albanisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#e41e20"/><path d="M15 4l2 2 3-1-1 3 3 1-3 2 1 3-3-1-2 3-2-3-3 1 1-3-3-2 3-1-1-3 3 1z" fill="#000"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="bg" title="Bulgarisch" aria-label="Bulgarisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="de" title="Deutsch" aria-label="Deutsch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="en" title="Englisch" aria-label="Englisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="el" title="Griechisch" aria-label="Griechisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#0d5eaf"/><rect y="2.22" width="30" height="2.22" fill="#fff"/><rect y="6.67" width="30" height="2.22" fill="#fff"/><rect y="11.11" width="30" height="2.22" fill="#fff"/><rect y="15.56" width="30" height="2.22" fill="#fff"/><rect width="11.11" height="11.11" fill="#0d5eaf"/><rect y="4.44" width="11.11" height="2.22" fill="#fff"/><rect x="4.44" width="2.22" height="11.11" fill="#fff"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="hr" title="Kroatisch" aria-label="Kroatisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#ff0000"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#171796"/><rect x="12" y="5" width="6" height="8" fill="#fff" stroke="#171796" stroke-width=".5"/><g fill="#ff0000"><rect x="12" y="5" width="2" height="2"/><rect x="16" y="5" width="2" height="2"/><rect x="14" y="7" width="2" height="2"/><rect x="12" y="9" width="2" height="2"/><rect x="16" y="9" width="2" height="2"/><rect x="14" y="11" width="2" height="2"/></g></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ary" title="Marokkanisch" aria-label="Marokkanisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#c1272d"/><polygon points="15.00,5.70 17.70,14.02 10.63,8.88 19.37,8.88 12.30,14.02" fill="none" stroke="#006233" stroke-width="1" stroke-linejoin="round"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="pl" title="Polnisch" aria-label="Polnisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ro" title="Rumänisch" aria-label="Rumänisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="10" height="20" fill="#002b7f"/><rect x="10" width="10" height="20" fill="#fcd116"/><rect x="20" width="10" height="20" fill="#ce1126"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="ru" title="Russisch" aria-label="Russisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg><span class="ln"></span></button><button type="button" class="flag" data-lang="tr" title="Türkisch" aria-label="Türkisch"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><rect width="30" height="20" fill="#e30a17"/><circle cx="11.5" cy="10" r="5" fill="#fff"/><circle cx="12.8" cy="10" r="4" fill="#e30a17"/><polygon points="17.6,10 20.9,8.9 18.9,11.7 18.9,8.3 20.9,11.1" fill="#fff"/></svg><span class="ln"></span></button></span></span></h1>
+      <div class="sub" id="t_sub">Allgemeinflure 9.OG → EG, danach 11.OG → 20.OG · Musterflur 10.OG fertig</div>
+    </div>
+    <div class="hr"><div class="proj">FBW KurEck | Taunusstraße 65183 Wiesbaden</div></div>
+  </div>
+  <div class="chartwrap"><svg id="chart" role="img" aria-label="Balkenplan der Flurarbeiten nach Geschossen"></svg><svg id="chartl" aria-hidden="true"></svg></div>
+  <p class="note" id="t_hint"></p>
+  <p class="note" id="appline" hidden><button type="button" class="small" id="appbtn"></button> <span id="apptxt"></span></p>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sheett"><div class="sh-t" id="sheett"></div><div class="sh-s" id="sheets"></div><button type="button" id="shpdf">PDF</button><button type="button" id="shmail">Mail</button><button type="button" id="shx" class="sec">Schließen</button></div></div>
+</section>
+
+<section class="band" id="alerts" hidden></section>
+
+
+<script>
+{
+const C={el:"#e69f00",tb:"#0a6cb4",ma:"#0f9a6e",lu:"#c2408f",fl:"#7a4a2e",mb:"#5b4bb7",rn:"#8a9199"};
+const G={el:"Elektriker",tb:"Trockenbauer",ma:"Maler",fl:"Fliesenleger",lu:"Lüftung (HLS)"};
+const ORDER=["el","tb","ma","fl","mb","lu","rn"];
+const I18N={
+ de:{title:"Bauzeitenplan FBW KurEck – Allgemeinflure 1–20 Stock",sub:"Allgemeinflure 9.OG → EG, danach 11.OG → 20.OG · Musterflur 10.OG fertig",kw:"KW",start:"Beginn",end:"Fertig",total:"Gesamtdauer",at:"AT",floor:"Geschoss",
+  g:{el:"Elektriker",tb:"Trockenbauer",ma:"Maler",fl:"Fliesenleger",lu:"Lüftung (HLS)",mb:"Metallbauer",rn:"Reinigung"},na:"noch nicht beauftragt",t:{}},
+ en:{title:"Construction schedule FBW KurEck – Common corridors floors 1–20",sub:"Common corridors floor 9 → 0, then 11 → 20 · Sample corridor 10 completed",kw:"CW",start:"Start",end:"Completion",total:"Total duration",at:"WD",floor:"Floor",
+  g:{el:"Electrician",tb:"Drywall installer",ma:"Painter",fl:"Tiler",lu:"Ventilation (HVAC)",mb:"Metalworker",rn:"Cleaning"},na:"not yet awarded",
+  t:{sw:"Welding work lift lobby",e1:"Rough-in installation",tb:"Ceiling and walls",s1:"Filling Q3, 1st coat",t1:"Drying",so:"Skirting",g1:"Sanding, 1st pass",s2:"Filling Q3, 2nd coat",t2:"Drying",g2:"Sanding, 2nd pass",ma:"Painting",e2:"Final installation",lu:"Final installation",bv:"Fire doors lift lobby",bs:"Fire doors shaft",rn:"Final cleaning"}},
+ el:{title:"Χρονοδιάγραμμα εργασιών FBW KurEck – Κοινόχρηστοι διάδρομοι, όροφοι 1–20",sub:"Κοινόχρηστοι διάδρομοι όροφος 9 → 0, μετά 11 → 20 · Διάδρομος-δείγμα 10 ολοκληρωμένος",kw:"Εβδ.",start:"Έναρξη",end:"Ολοκλήρωση",total:"Συνολική διάρκεια",at:"ΕΗ",floor:"Όροφος",
+  g:{el:"Ηλεκτρολόγος",tb:"Γυψοσανιδάς",ma:"Ελαιοχρωματιστής",fl:"Πλακάς",lu:"Εξαερισμός (Η/Μ)",mb:"Σιδεράς",rn:"Καθαρισμός"},na:"δεν έχει ανατεθεί ακόμη",
+  t:{sw:"Συγκολλήσεις προθαλάμου ανελκυστήρα",e1:"Ηλεκτρολογική υποδομή",tb:"Οροφή και τοίχοι",s1:"Στοκάρισμα Q3, 1ο χέρι",t1:"Στέγνωμα",so:"Σοβατεπί",g1:"Τρίψιμο, 1ο πέρασμα",s2:"Στοκάρισμα Q3, 2ο χέρι",t2:"Στέγνωμα",g2:"Τρίψιμο, 2ο πέρασμα",ma:"Βάψιμο",e2:"Τελική εγκατάσταση",lu:"Τελική εγκατάσταση",bv:"Πυράντοχες πόρτες προθαλάμου ανελκυστήρα",bs:"Πυράντοχες πόρτες φρεατίου",rn:"Τελικός καθαρισμός"}},
+ tr:{title:"İş programı FBW KurEck – Ortak koridorlar 1–20. kat",sub:"Ortak koridorlar kat 9 → 0, ardından 11 → 20 · Numune koridor 10 tamamlandı",kw:"Hafta",start:"Başlangıç",end:"Bitiş",total:"Toplam süre",at:"İG",floor:"Kat",
+  g:{el:"Elektrikçi",tb:"Alçıpanacı",ma:"Boyacı",fl:"Fayansçı",lu:"Havalandırma (Mekanik)",mb:"Metal doğramacı",rn:"Temizlik"},na:"henüz ihale edilmedi",
+  t:{sw:"Kaynak işleri asansör holü",e1:"Kaba tesisat",tb:"Tavan ve duvar",s1:"Q3 macun, 1. kat",t1:"Kuruma",so:"Süpürgelik",g1:"Zımpara, 1. kat",s2:"Q3 macun, 2. kat",t2:"Kuruma",g2:"Zımpara, 2. kat",ma:"Boya",e2:"Son montaj",lu:"Son montaj",bv:"Yangın kapıları asansör holü",bs:"Yangın kapıları şaft",rn:"İnşaat sonrası temizlik"}},
+ ru:{title:"График работ FBW KurEck – общие коридоры, этажи 1–20",sub:"Общие коридоры, этаж 9 → 0, затем 11 → 20 · Образцовый коридор 10 готов",kw:"Нед.",start:"Начало",end:"Окончание",total:"Общая продолжительность",at:"р. д.",floor:"Этаж",
+  g:{el:"Электрик",tb:"Монтажник гипсокартона",ma:"Маляр",fl:"Плиточник",lu:"Вентиляция (ОВК)",mb:"Металлоконструкции",rn:"Уборка"},na:"ещё не заказано",
+  t:{sw:"Сварочные работы лифтового холла",e1:"Черновой монтаж",tb:"Потолок и стены",s1:"Шпаклёвка Q3, 1-й слой",t1:"Сушка",so:"Плинтус",g1:"Шлифовка, 1-й проход",s2:"Шпаклёвка Q3, 2-й слой",t2:"Сушка",g2:"Шлифовка, 2-й проход",ma:"Покраска",e2:"Чистовой монтаж",lu:"Чистовой монтаж",bv:"Противопожарные двери лифтового холла",bs:"Противопожарные двери шахты",rn:"Финальная уборка"}},
+ sq:{title:"Grafiku i punimeve FBW KurEck – Korridoret e përbashkëta, katet 1–20",sub:"Korridoret e përbashkëta kati 9 → 0, pastaj 11 → 20 · Korridori model 10 i përfunduar",kw:"Java",start:"Fillimi",end:"Përfundimi",total:"Kohëzgjatja totale",at:"DP",floor:"Kati",
+  g:{el:"Elektricist",tb:"Montues i gipsit",ma:"Bojaxhi",fl:"Pllakështrues",lu:"Ventilim (HVAC)",mb:"Montues metali",rn:"Pastrimi"},na:"ende i pa kontraktuar",
+  t:{sw:"Punime saldimi holli i ashensorit",e1:"Instalimi i ashpër",tb:"Tavani dhe muret",s1:"Stukim Q3, shtresa 1",t1:"Tharje",so:"Plinta",g1:"Lëmim, kalimi 1",s2:"Stukim Q3, shtresa 2",t2:"Tharje",g2:"Lëmim, kalimi 2",ma:"Lyerje",e2:"Montimi përfundimtar",lu:"Montimi përfundimtar",bv:"Dyer kundër zjarrit holli i ashensorit",bs:"Dyer kundër zjarrit të shaftit",rn:"Pastrimi përfundimtar"}},
+ hr:{title:"Terminski plan FBW KurEck – zajednički hodnici, katovi 1–20",sub:"Zajednički hodnici kat 9 → 0, zatim 11 → 20 · Ogledni hodnik 10 završen",kw:"Tjedan",start:"Početak",end:"Završetak",total:"Ukupno trajanje",at:"RD",floor:"Kat",
+  g:{el:"Električar",tb:"Monter suhe gradnje",ma:"Soboslikar",fl:"Keramičar",lu:"Ventilacija (KGH)",mb:"Bravar",rn:"Čišćenje"},na:"još nije ugovoreno",
+  t:{sw:"Zavarivački radovi predprostor dizala",e1:"Grube instalacije",tb:"Strop i zidovi",s1:"Gletanje Q3, 1. sloj",t1:"Sušenje",so:"Sokl",g1:"Brušenje, 1. prolaz",s2:"Gletanje Q3, 2. sloj",t2:"Sušenje",g2:"Brušenje, 2. prolaz",ma:"Bojanje",e2:"Završna montaža",lu:"Završna montaža",bv:"Protupožarna vrata predprostor dizala",bs:"Protupožarna vrata okna",rn:"Završno čišćenje"}},
+ ary:{title:"جدول الأشغال FBW KurEck – الممرات المشتركة، الطوابق 1–20",sub:"الممرات المشتركة: الطابق 9 → 0، من بعد 11 → 20 · الممر النموذجي ديال الطابق 10 كمل",kw:"سيمانة",start:"البداية",end:"النهاية",total:"المدة كاملة",at:"أيام",floor:"الطابق",
+  g:{el:"الكهربائي",tb:"مول البلاكو",ma:"الصباغ",fl:"الزلايجي",lu:"التهوية (HLS)",mb:"الحداد",rn:"التنقية"},na:"مازال ما تعطاتش الخدمة",
+  t:{sw:"التلحيم – مدخل الأسانسور",e1:"التمديدات الأولية",tb:"السقف والحيوط",s1:"تسوية Q3، الدوزة 1",t1:"التنشاف",so:"البلانت",g1:"الحك، الدوزة 1",s2:"تسوية Q3، الدوزة 2",t2:"التنشاف",g2:"الحك، الدوزة 2",ma:"الصباغة",e2:"التركيب النهائي",lu:"التركيب النهائي",bv:"بيبان ضد العافية – مدخل الأسانسور",bs:"بيبان ضد العافية – الكانيڤو",rn:"التنقية النهائية"}},
+ bg:{title:"График на строителните работи FBW KurEck – общи коридори, етажи 1–20",sub:"Общи коридори етаж 9 → 0, след това 11 → 20 · Мострен коридор 10 завършен",kw:"Седм.",start:"Начало",end:"Завършване",total:"Обща продължителност",at:"р. д.",floor:"Етаж",
+  g:{el:"Електротехник",tb:"Монтажник на гипсокартон",ma:"Бояджия",fl:"Плочкаджия",lu:"Вентилация (ОВК)",mb:"Метални конструкции",rn:"Почистване"},na:"все още не е възложено",
+  t:{sw:"Заваръчни работи асансьорно преддверие",e1:"Груб монтаж",tb:"Таван и стени",s1:"Шпакловка Q3, 1-ви слой",t1:"Съхнене",so:"Перваз",g1:"Шлайфане, 1-во минаване",s2:"Шпакловка Q3, 2-ри слой",t2:"Съхнене",g2:"Шлайфане, 2-ро минаване",ma:"Боядисване",e2:"Финален монтаж",lu:"Финален монтаж",bv:"Противопожарни врати асансьорно преддверие",bs:"Противопожарни врати шахта",rn:"Основно почистване"}},
+ pl:{title:"Harmonogram robót FBW KurEck – korytarze ogólne, piętra 1–20",sub:"Korytarze wspólne piętro 9 → 0, potem 11 → 20 · Korytarz wzorcowy 10 gotowy",kw:"Tydz.",start:"Początek",end:"Zakończenie",total:"Łączny czas",at:"DR",floor:"Piętro",
+  g:{el:"Elektryk",tb:"Monter suchej zabudowy",ma:"Malarz",fl:"Glazurnik",lu:"Wentylacja (HVAC)",mb:"Ślusarz",rn:"Sprzątanie"},na:"jeszcze nie zlecone",
+  t:{sw:"Prace spawalnicze przedsionek windy",e1:"Instalacja wstępna",tb:"Sufit i ściany",s1:"Szpachlowanie Q3, 1. warstwa",t1:"Schnięcie",so:"Cokół",g1:"Szlifowanie, 1. przejście",s2:"Szpachlowanie Q3, 2. warstwa",t2:"Schnięcie",g2:"Szlifowanie, 2. przejście",ma:"Malowanie",e2:"Montaż końcowy",lu:"Montaż końcowy",bv:"Drzwi przeciwpożarowe przedsionek windy",bs:"Drzwi przeciwpożarowe szachtu",rn:"Sprzątanie końcowe"}},
+ ro:{title:"Grafic de execuție FBW KurEck – coridoare comune, etajele 1–20",sub:"Coridoare comune etajul 9 → 0, apoi 11 → 20 · Coridorul model 10 finalizat",kw:"Săpt.",start:"Început",end:"Finalizare",total:"Durată totală",at:"ZL",floor:"Etaj",
+  g:{el:"Electrician",tb:"Montator gips-carton",ma:"Zugrav",fl:"Faianțar",lu:"Ventilație (HVAC)",mb:"Confecții metalice",rn:"Curățenie"},na:"încă necontractat",
+  t:{sw:"Lucrări de sudură hol lift",e1:"Instalație brută",tb:"Tavan și pereți",s1:"Gletuire Q3, stratul 1",t1:"Uscare",so:"Plintă",g1:"Șlefuire, trecerea 1",s2:"Gletuire Q3, stratul 2",t2:"Uscare",g2:"Șlefuire, trecerea 2",ma:"Vopsire",e2:"Montaj final",lu:"Montaj final",bv:"Uși antifoc hol lift",bs:"Uși antifoc puț",rn:"Curățenie finală"}}
+};
+const LNAMES={"de": "Deutsch", "en": "Englisch · English", "bg": "Bulgarisch · Български", "ru": "Russisch · Русский", "tr": "Türkisch · Türkçe", "pl": "Polnisch · Polski", "hr": "Kroatisch · Hrvatski", "ro": "Rumänisch · Română", "sq": "Albanisch · Shqip", "el": "Griechisch · Ελληνικά", "ary": "Marokkanisch · الدارجة"};
+let lang="de",sel="de";try{const x=localStorage.getItem("bzp-lang");if(x&&I18N[x])lang=sel=x}catch(e){}
+const FLF={de:n=>n?n+".OG":"EG",en:n=>n?"L"+n:"GF",bg:n=>n+" ет.",ru:n=>n+" эт.",tr:n=>n+". kat",pl:n=>n+" p.",hr:n=>n+". kat",ro:n=>"Et. "+n,sq:n=>"Kati "+n,el:n=>n?"Όρ. "+n:"Ισόγ.",ary:n=>n?"ط"+n:"أرضي"};
+const fl=n=>(FLF[lang]||FLF.de)(n);
+const L=()=>I18N[lang]||I18N.de;const naTxt=()=>L().na||I18N.de.na;const gn=g=>L().g[g]||I18N.de.g[g];const tn=v=>(L().t||{})[v.id]||v.t;
+
+const V=[
+ {id:"sw",t:"Schweißarbeiten Aufzugsvorraum",n:"Schweißarbeiten Aufzugsvorraum",g:"mb",d:0.5,p:[]},
+ {id:"e1",t:"Rohinstallation",n:"Elektro Rohinstallation",g:"el",d:0.3,p:[]},
+ {id:"tb",t:"Decke und Wand",n:"Trockenbau Decke/Wand",g:"tb",d:2,p:[],ss:["e1","sw"]},
+ {id:"s1",t:"Spachteln Q3, 1. Gang",n:"Spachteln Q3, 1. Gang",g:"ma",d:0.5,p:["tb"]},
+ {id:"t1",t:"Trocknen",n:"Trocknen",g:"ma",d:1.5,w:1,p:["s1"]},
+ {id:"so",t:"Sockel",n:"Sockel (parallel)",g:"fl",d:1,p:["s1"]},
+ {id:"g1",t:"Schleifen, 1. Gang",n:"Schleifen, 1. Gang",g:"ma",d:0.5,p:["t1"]},
+ {id:"s2",t:"Spachteln Q3, 2. Gang",n:"Spachteln Q3, 2. Gang",g:"ma",d:0.5,p:["g1"]},
+ {id:"t2",t:"Trocknen",n:"Trocknen",g:"ma",d:1.5,w:1,p:["s2"]},
+ {id:"g2",t:"Schleifen, 2. Gang",n:"Schleifen, 2. Gang",g:"ma",d:0.5,p:["t2"]},
+ {id:"ma",t:"Beschichtung",n:"Maler Beschichtung",g:"ma",d:1,p:["g2","so"]},
+ {id:"e2",t:"Fertigmontage",n:"Elektro Fertigmontage",g:"el",d:0.5,p:["ma"]},
+ {id:"bv",t:"Brandschutztüren Aufzugsvorraum",n:"Brandschutztüren Aufzugsvorraum",g:"mb",d:0.5,p:["ma"]},
+ {id:"bs",t:"Brandschutztüren Schacht",n:"Brandschutztüren Schacht",g:"mb",d:0.5,p:["bv"]},
+ {id:"lu",t:"Fertigmontage",n:"Lüftung Fertigmontage",g:"lu",d:0.5,p:["e2"]},
+ {id:"rn",t:"Bauendreinigung",n:"Reinigung",g:"rn",d:0.5,p:["lu","bs"],na:1}
+];
+V.forEach(v=>{v.c=v.w?"#9aa3ad":C[v.g];v.lb=G[v.g]});
+const TODO=[
+ ["Firmen und Ansprechpartner je Gewerk","Elektro, Trockenbau, Maler, Lüftung, Fliesenleger – Name, E-Mail, Telefon; nötig für die Verschiebungsmails."],
+ ["Planungsart festlegen","So früh wie möglich (Ende KW 10, Firmen kommen in Intervallen) oder am Stück ohne Leerlauf (Ende KW 15)."],
+  ["Bauherr für den Gesamtversand","Name und E-Mail des Bauherrn; bis dahin geht die Gesamtmail nur an die bekannten Firmen."],
+  ["Samstagsarbeit je Firma abfragen","Bis zur Bestätigung gilt Mo–Fr."],
+ ["Wer meldet den Stand, und wie oft?","Meldung läuft im Hintergrund: Nachricht oder Sprachnachricht an Claude, z. B. täglich durch Ali."],
+ ["Maler: wie viele Kolonnen?","Geplant 2 Kolonnen, die während der Trocknung das Geschoss wechseln (Ende KW 10). Mit 1 Kolonne: Ende KW 15 (13.04.2027)."],
+ ["Reinigung beauftragen","Firma fehlt; Dauer 0,5 AT je Geschoss angenommen."],
+ ["Metallbauer: Brandschutztüren terminieren","Dauer je 0,5 AT je Geschoss und Zeitpunkt nach dem Maler angenommen – bestätigen."],
+ ["Weitere Vorgänge (später)","Boden, Abnahme MundS."]
+];
+const FL=[9,8,7,6,5,4,3,2,1,0,11,12,13,14,15,16,17,18,19,20];
+const HOL=["2027-03-26","2027-03-29","2027-04-05","2027-05-01","2027-05-13","2027-05-24","2027-06-03","2027-10-03","2027-12-24","2027-12-25","2027-12-26","2027-12-31","2027-01-01"];
+const st={start:"2027-01-04",sat:false,mode:"direkt"};
+let mel=[];let db=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const de=d=>String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+".";
+const kw=d=>{const t=new Date(d);t.setDate(t.getDate()+3-(t.getDay()+6)%7);const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7)};
+const num=x=>(Math.round(x*10)/10).toLocaleString("de-DE");
+let CAL=[];
+function buildCal(n){CAL=[];const d=pd(st.start);while(CAL.length<n){const w=d.getDay();if(w!==0&&(w!==6||st.sat)&&!HOL.includes(ymd(d)))CAL.push(new Date(d));d.setDate(d.getDate()+1)}}
+const dS=t=>CAL[Math.floor(t+1e-6)];const dE=t=>CAL[Math.max(0,Math.ceil(t-1e-6)-1)];
+function idxOfDate(s){const t=ymd(pd(s));let i=CAL.findIndex(d=>ymd(d)>=t);return i<0?CAL.length:i}
+function pfOf(r,v){return v.p.length?FL.map((f,k)=>Math.max(...v.p.map(id=>r[id][k].e))):null}
+const POOL=new Set(["s1","t1","so","g1","s2","t2","g2","ma"]),MP=["s1","g1","s2","g2","ma"],ORD={ma:0,g2:1,s2:2,g1:3,s1:4};let MK=2;
+function malerPool(r,ext){const vd=id=>V.find(v=>v.id===id).d,dur=(id,f)=>vd(id)+(ext[id+"|"+f]||0),row=(id,f,s,e)=>({f,s,e,add:ext[id+"|"+f]||0});
+ const res={};POOL.forEach(id=>res[id]=[]);const ready=new Map(),pend=new Set();
+ FL.forEach((f,k)=>{ready.set(k+"|s1",r.tb[k].e);MP.forEach(id=>pend.add(k+"|"+id))});
+ const crews=Array(MK).fill(0);let soFree=0,guard=0;
+ while(pend.size&&guard++<1000){let ci=0;crews.forEach((c,i)=>{if(c<crews[ci])ci=i});let t=crews[ci],best=null,first=null;
+  for(const[key,rt]of ready){if(!pend.has(key))continue;const[ks,id]=key.split("|"),k=+ks,c={k,id,rt};if(rt<=t+1e-9&&(!best||ORD[id]<ORD[best.id]||(ORD[id]===ORD[best.id]&&k<best.k)))best=c;if(!first||rt<first.rt)first=c}
+  if(!best){best=first;t=best.rt}
+  const f=FL[best.k],e=t+dur(best.id,f);crews[ci]=e;pend.delete(best.k+"|"+best.id);res[best.id][best.k]=row(best.id,f,t,e);
+  if(best.id==="s1"){const te=e+dur("t1",f);res.t1[best.k]=row("t1",f,e,te);const ss=Math.max(e,soFree),se=ss+dur("so",f);soFree=se;res.so[best.k]=row("so",f,ss,se);ready.set(best.k+"|g1",te)}
+  else if(best.id==="g1")ready.set(best.k+"|s2",e);
+  else if(best.id==="s2"){const te=e+dur("t2",f);res.t2[best.k]=row("t2",f,e,te);ready.set(best.k+"|g2",te)}
+  else if(best.id==="g2")ready.set(best.k+"|ma",Math.max(e,res.so[best.k].e))}
+ return res}
+function base(){return plan([],null)}
+function plan(list,B){const ext={};for(const m of list)if(m.art==="verzug"){const k=m.v+"|"+m.g;ext[k]=(ext[k]||0)+(+m.tage||0)}const r={};for(const v of V){if(POOL.has(v.id)){if(v.id==="s1")Object.assign(r,malerPool(r,ext));continue}const pf=pfOf(r,v);let free=0;r[v.id]=FL.map((f,k)=>{const p=pf?pf[k]:0,ss=v.ss||[],q0=ss.length?Math.max(...ss.map(id=>r[id][k].s)):0,q1=ss.length?Math.max(...ss.map(id=>r[id][k].e)):0;const s=v.w?p:Math.max(p,q0,free,B?B[v.id][k].s:0);const add=ext[v.id+"|"+f]||0;const e=Math.max(s+v.d,q1)+add;if(!v.w)free=e;return{f,s,e,add}})}return r}
+function status(){const s={};for(const m of mel){if(m.art==="fertig")s[m.v+"|"+m.g]="fertig";else if(m.art==="begonnen"&&!s[m.v+"|"+m.g])s[m.v+"|"+m.g]="läuft"}return s}
+function affected(m,B){const before=mel.filter(x=>x.ts<m.ts),P0=plan(before,B),P1=plan(before.concat([m]),B),out=[];for(const v of V){if(v.w||v.id===m.v)continue;const k=P0[v.id].findIndex((r,i)=>P1[v.id][i].s-r.s>0.05);if(k<0)continue;out.push({v,f:FL[k],old:P0[v.id][k].s,neu:P1[v.id][k].s,endOld:P0[v.id].at(-1).e,endNeu:P1[v.id].at(-1).e})}return out}
+function vn(id){return V.find(v=>v.id===id)}
+function render(){
+ const B=base(),P=plan(mel,B),S=status();
+ const T=Math.ceil(Math.max(...V.map(v=>P[v.id].at(-1).e)))+1;buildCal(T+40);
+ const Tb=Math.max(...V.map(v=>B[v.id].at(-1).e));const end=dE(Math.max(...V.map(v=>P[v.id].at(-1).e)));const shift=Math.max(...V.map(v=>P[v.id].at(-1).e))-Tb;
+ drawChart(P,B,S,T);
+ // alerts
+ const al=[];for(const m of mel.filter(x=>x.art==="verzug").sort((a,b)=>b.ts-a.ts)){const a=affected(m,B);if(a.length)al.push({m,a})}
+ const box=$("alerts");box.hidden=!al.length;
+ box.innerHTML=al.map(({m,a})=>`<div class="alert"><h3>Verschoben: ${esc(vn(m.v)?.n)} · Geschoss ${esc(m.g)} · +${num(+m.tage)} AT</h3><div>${m.datum?"Gemeldet "+esc(de(pd(m.datum)))+" · ":""}betrifft ${a.length} Gewerke: ${a.map(x=>esc(x.v.n)+" ab G "+x.f+" neu "+de(dS(x.neu))).join(" · ")}</div></div>`).join("");
+ window.__ctx={B,P};
+}
+function drawChart(P,B,S,T){
+ const R=ORDER.flatMap(g=>V.filter(v=>v.g===g));const MOB=isMob();const svg=$("chart"),LW=MOB?140:262,RH=22,GH=24,HH=46,wrap=svg.parentElement.clientWidth||900;const dw=Math.max(18,(wrap-LW-10)/T);const Y={};let yy=HH;const GHx=g=>GH+(g==="rn"?16:0);ORDER.forEach(g=>{yy+=GHx(g);R.filter(v=>v.g===g).forEach(v=>{Y[v.id]=yy;yy+=RH});yy+=4});const W=LW+dw*T+10,H=yy+4;
+ svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const css=getComputedStyle(document.body),ink=css.color,mute=css.getPropertyValue("--mute"),line=css.getPropertyValue("--line"),red=css.getPropertyValue("--red"),soft=css.getPropertyValue("--soft");
+ let o=`<defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${red}"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".55"/></pattern><pattern id="wt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${mute}" stroke-width="1.4"/></pattern><marker id="ar" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L6,3L0,6z" fill="${ink}"/></marker></defs>`;
+ const X=t=>LW+t*dw;const today=ymd(new Date());
+ for(let i=0;i<T;i++){const d=CAL[i];const mon=i===0||d.getDay()===1||kw(d)!==kw(CAL[i-1]);if(d.getDay()===6)o+=`<rect x="${X(i)}" y="${HH}" width="${dw}" height="${H-HH}" fill="${soft}"/>`;if(mon){o+=`<line x1="${X(i)}" y1="4" x2="${X(i)}" y2="${H}" stroke="${mute}" stroke-width="1"/><text x="${X(i)+4}" y="17" font-size="13" font-weight="600" fill="${ink}">${L().kw} ${kw(d)}</text>`}else o+=`<line x1="${X(i)}" y1="${HH-14}" x2="${X(i)}" y2="${H}" stroke="${line}"/>`;if(dw>=16)o+=`<text x="${X(i)+dw/2}" y="${HH-6}" font-size="11" text-anchor="middle" fill="${mute}">${dw>=30?wds(d)+" ":""}${d.getDate()}</text>`;if(ymd(d)===today)o+=`<rect x="${X(i)}" y="${HH}" width="2" height="${H-HH}" fill="${red}"/>`}
+ o+=`<line x1="0" y1="${HH}" x2="${W}" y2="${HH}" stroke="${ink}" stroke-width="1.5"/>`;
+ {const y0=-1,ca="#16191c";o+=`<text x="${MOB?27:30}" y="${y0+28}" font-size="${MOB?14:15}" font-weight="700" fill="${ink}">${esc(gnx("all"))}</text><g class="xg" data-g="all" role="button" tabindex="0" aria-label="PDF / Mail – ${esc(gnx("all"))}"><rect x="7" y="${y0+8}" width="${LW-10}" height="30" fill="transparent"/><path class="tri" d="M13,${y0+18.5}L21,${y0+23.5}L13,${y0+28.5}Z" fill="${ink}"/><g class="pill"><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><g class="pdfp"><title>PDF – ${esc(gnx("all"))}</title><rect x="${LW-64}" y="${y0+3}" width="56" height="20" rx="10" fill="${ca}"/><path d="M${LW-52},${y0+8}v7M${LW-55.5},${y0+12}l3.5,3.5l3.5,-3.5M${LW-56},${y0+18}h7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="${LW-30}" y="${y0+17}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PDF</text></g><g class="mailp"><title>${esc(mailTip("all"))}</title><rect x="${LW-64}" y="${y0+26}" width="56" height="20" rx="10" fill="${ca}"/><path d="M${LW-58.5},${y0+31.5}h11v8h-11zM${LW-58.5},${y0+31.5}l5.5,4.5l5.5,-4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linejoin="round"/><text x="${LW-27}" y="${y0+40}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Mail</text></g></g></g>`}
+ ORDER.forEach(g=>{const L=R.filter(v=>v.g===g),y0=Y[L[0].id]-GHx(g),y1=Y[L.at(-1).id]+RH+4;o+=`<rect x="0" y="${y0}" width="${W}" height="${y1-y0}" fill="${C[g]}" opacity=".08"/><rect x="0" y="${y0+3}" width="6" height="${y1-y0-6}" fill="${C[g]}"/><text x="${MOB?27:30}" y="${y0+18}" font-size="${MOB?14:16}" font-weight="700" fill="${ink}">${esc(gn(g))}</text><g class="xg" data-g="${g}" role="button" tabindex="0" aria-label="PDF / Mail – ${esc(gn(g))}"><rect x="7" y="${y0+1}" width="${LW-10}" height="22" fill="transparent"/><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><path class="tri" d="M13,${y0+7.5}L21,${y0+12.5}L13,${y0+17.5}Z" fill="${C[g]}"/><g class="pill"><rect x="${LW-70}" y="${y0+1}" width="66" height="48" fill="transparent"/><g class="pdfp"><title>PDF – ${esc(gn(g))}</title><rect x="${LW-64}" y="${y0+3}" width="56" height="20" rx="10" fill="${C[g]}"/><path d="M${LW-52},${y0+8}v7M${LW-55.5},${y0+12}l3.5,3.5l3.5,-3.5M${LW-56},${y0+18}h7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="${LW-30}" y="${y0+17}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">PDF</text></g><g class="mailp"><title>${esc(mailTip(g))}</title><rect x="${LW-64}" y="${y0+26}" width="56" height="20" rx="10" fill="${C[g]}"/><path d="M${LW-58.5},${y0+31.5}h11v8h-11zM${LW-58.5},${y0+31.5}l5.5,4.5l5.5,-4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linejoin="round"/><text x="${LW-27}" y="${y0+40}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Mail</text></g></g></g><line x1="0" y1="${y1}" x2="${W}" y2="${y1}" stroke="${mute}"/>`+(g==="rn"?`<text x="${MOB?27:30}" y="${y0+34}" font-size="${MOB?10.5:12}" font-style="italic" fill="${mute}">${esc(naTxt())}</text>`:"");L.forEach(v=>{const t=tn(v),tt=MOB?fitTxt(t,LW-31,"400 11.5px Barlow,system-ui,sans-serif"):t;o+=`<text x="${MOB?27:42}" y="${Y[v.id]+15}" font-size="${MOB?11.5:13}" font-weight="400" fill="${v.w?mute:ink}">${MOB?`<title>${esc(t)}</title>`:""}${esc(tt)}</text>`})});
+ R.forEach(v=>{const y=Y[v.id]+3,h=RH-6;const rowFull=Math.max(...FL.map(f=>fl(f).length))*5.6+4<=v.d*dw-1;
+  P[v.id].forEach((s,k)=>{const b=B[v.id][k],x=X(s.s),w=(s.e-s.s-s.add)*dw,st=S[v.id+"|"+s.f];const tip=`${gn(v.g)} – ${tn(v)} · ${fl(s.f)} · ${de(dS(s.s))}–${de(dE(s.e))} · ${num(s.e-s.s)} AT${s.add?" (davon +"+num(s.add)+" Verlängerung)":""}${st?" · "+st:""}`;
+   if(Math.abs(b.s-s.s)>0.05)o+=`<rect x="${X(b.s)+.5}" y="${y+.5}" width="${Math.max(1,(b.e-b.s)*dw-1)}" height="${h-1}" fill="none" stroke="${mute}" stroke-dasharray="3 2"/>`;
+   o+=`<g class="b" data-k="${k}"><title>${esc(tip)}</title><rect x="${x+.5}" y="${y}" width="${Math.max(1,w-1)}" height="${h}" rx="2" fill="${v.w?"url(#wt)":v.c}" opacity="1" ${st==="fertig"?`stroke="${ink}" stroke-width="1.5"`:""}/>`;
+   if(s.add)o+=`<rect x="${x+w}" y="${y}" width="${Math.max(1,s.add*dw-1)}" height="${h}" rx="2" fill="url(#h)"/>`;
+   if(!v.w&&w>=12){const full=fl(s.f),lab=st==="fertig"?"✓":(rowFull?full:String(s.f));o+=`<text x="${x+w/2}" y="${y+h/2+4}" font-size="10" text-anchor="middle" fill="#fff" font-weight="600">${esc(lab)}</text>`}
+   o+=`</g>`});});
+ const mid=id=>Y[id]+RH/2;
+ LKS=FL.map((f,k)=>{let q="";for(const v of V){const b=P[v.id][k],xb=X(b.s);
+  for(const pid of (v.ss||[])){const a=P[pid][k],xs=Math.max(X(a.s),xb)+3,down=Y[v.id]>Y[pid],y0=down?Y[pid]+RH-3:Y[pid]+3,y1=down?Y[v.id]+2:Y[v.id]+RH-2;q+=xb>X(a.e)+1?`<path d="M${X(a.e)},${mid(pid)}H${xb+4}V${y1}"/>`:`<path d="M${xs},${y0}V${y1}"/>`}
+  for(const pid of v.p){const a=P[pid][k],xa=X(a.e),down=Y[v.id]>Y[pid],xv=Math.max(xa+5,xb+5),yt=down?Y[v.id]+2:Y[v.id]+RH-2;q+=`<path d="M${xa},${mid(pid)}H${xv}V${yt}"/>`}}
+  return q});
+ o+=`<g id="lk" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ar)" opacity=".7" pointer-events="none"></g>`;
+ svg.innerHTML=o;showLinks();
+ const lab=$("chartl");if(MOB){const bg=css.backgroundColor||"#fff";lab.setAttribute("width",LW);lab.setAttribute("height",H);lab.setAttribute("viewBox",`0 0 ${LW} ${H}`);lab.innerHTML=`<rect width="${LW}" height="${H}" fill="${bg}"/>`+o.replace(/<defs>.*?<\/defs>/s,"").replace(' id="lk"',"")}else lab.innerHTML="";
+ if(!drawChart.sc){const wr=svg.parentElement,ti=CAL.findIndex(d=>ymd(d)===today);if(wr.clientWidth){drawChart.sc=1;if(ti>0&&W>wr.clientWidth)wr.scrollLeft=Math.max(0,ti*dw-dw*3)}}
+}
+function isMob(){return matchMedia("(max-width:640px), (pointer:coarse) and (max-height:600px)").matches}
+function fitTxt(t,w,font){const c=fitTxt.c||(fitTxt.c=document.createElement("canvas").getContext("2d"));c.font=font;if(c.measureText(t).width<=w)return t;let n=t.length;while(n>1&&c.measureText(t.slice(0,n).trimEnd()+"…").width>w)n--;return t.slice(0,n).replace(/[\s,.;:–-]+$/,"")+"…"}
+let LKS=[],hov=null,pin=null;
+function showLinks(){const k=hov??pin??0,svg=$("chart"),g=$("lk");if(!g)return;g.innerHTML=(LKS[k]||"").replace(/<path /g,'<path marker-end="url(#ar)" ');
+ const f=hov!==null||pin!==null;svg.classList.toggle("focus",f);svg.querySelectorAll("g.b").forEach(b=>b.classList.toggle("on",+b.dataset.k===k))}
+$("chart").addEventListener("mouseover",e=>{const b=e.target.closest("g.b");if(b){hov=+b.dataset.k;showLinks()}});
+$("chart").addEventListener("keydown",e=>{const x=e.target.closest&&e.target.closest(".xg");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();x.classList.toggle("open")}});
+$("chart").addEventListener("mouseleave",()=>{hov=null;showLinks()});
+const chartClick=e=>{const x=e.target.closest(".xg");if(x){if(isMob()){openSheet(x.dataset.g);return}if(e.target.closest(".mailp")){mailDraft(x.dataset.g);return}if(e.target.closest(".pdfp")){doExport(x.dataset.g,"pdf");return}const was=x.classList.contains("open");document.querySelectorAll("#chart .xg.open").forEach(o=>o.classList.remove("open"));if(!was)x.classList.add("open");return}document.querySelectorAll("#chart .xg.open").forEach(o=>o.classList.remove("open"));const b=e.target.closest("g.b");pin=b&&pin!==+b.dataset.k?+b.dataset.k:null;showLinks()};
+$("chart").addEventListener("click",chartClick);$("chartl").addEventListener("click",chartClick);
+$("chartl").addEventListener("keydown",e=>{const x=e.target.closest&&e.target.closest(".xg");if(x&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSheet(x.dataset.g)}});
+let SHG=null;function openSheet(g){SHG=g;const col=g==="all"?"#16191c":C[g];$("sheett").textContent=g==="all"?gnx("all"):gn(g);const rc=recips(g);$("sheets").textContent=rc.length?"Mail an: "+rc.map(f=>f.name).join(", "):"Noch keine Firma mit Adresse hinterlegt";$("shpdf").style.background=col;$("shmail").style.background=col;$("sheet").hidden=false}
+function closeSheet(){$("sheet").hidden=true}
+$("shpdf").addEventListener("click",()=>{const g=SHG;closeSheet();doExport(g,"pdf")});
+$("shmail").addEventListener("click",()=>{const g=SHG;closeSheet();mailDraft(g)});
+$("shx").addEventListener("click",closeSheet);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+function legend(){$("legend").innerHTML=Object.keys(G).map(k=>`<span><i style="background:${C[k]}"></i>${esc(G[k])}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(45deg,#9aa3ad 0 1px,transparent 1px 4px);border:1px solid #9aa3ad"></i>Trocknen (Wartezeit)</span><span><i style="background:repeating-linear-gradient(45deg,#d4211c 0 3px,#f08a86 3px 5px)"></i>Verlängerung</span><span><i style="border:1px dashed #5d6670"></i>ursprünglicher Termin</span><span>Zahl im Balken = Geschoss, ✓ = fertig</span>`}
+const HINT={"de": "Pfeile zeigen, was in einem Geschoss aufeinander folgt. Auf einen Balken zeigen oder tippen wechselt das Geschoss.", "en": "Arrows show what follows what on one floor. Point at or tap a bar to switch floors.", "bg": "Стрелките показват последователността на работите на един етаж. Посочете или докоснете лента, за да смените етажа.", "ru": "Стрелки показывают последовательность работ на одном этаже. Наведите или нажмите на полосу, чтобы сменить этаж.", "tr": "Oklar bir katta işlerin sırasını gösterir. Katı değiştirmek için bir çubuğun üzerine gelin veya dokunun.", "pl": "Strzałki pokazują kolejność prac na jednym piętrze. Wskaż lub dotknij pasek, aby zmienić piętro.", "hr": "Strelice pokazuju redoslijed radova na jednom katu. Pokažite ili dodirnite traku za promjenu kata.", "ro": "Săgețile arată ordinea lucrărilor pe un etaj. Indicați sau atingeți o bară pentru a schimba etajul.", "sq": "Shigjetat tregojnë radhën e punëve në një kat. Tregoni ose prekni një shirit për të ndërruar katin.", "el": "Τα βέλη δείχνουν τη σειρά των εργασιών σε έναν όροφο. Δείξτε ή πατήστε μια μπάρα για να αλλάξετε όροφο.", "ary": "الفلاشات كيبينو شنو كيجي من بعد شنو فنفس الطابق. حط الصبع ولا الفأرة على شي خط باش تبدل الطابق."};
+function setLang(){$("t_title").textContent=(I18N[sel]||I18N.de).title;$("t_hint").textContent=HINT[lang]||HINT.de;$("t_sub").textContent=L().sub;document.documentElement.lang=I18N[lang]?lang:"de";
+ document.querySelectorAll(".flag").forEach(b=>{b.classList.toggle("on",b.dataset.lang===sel);b.classList.toggle("na",!I18N[b.dataset.lang])});
+ document.querySelectorAll(".flag").forEach(b=>{b.querySelector(".ln").textContent=LNAMES[b.dataset.lang]||b.dataset.lang});
+ $("langname").textContent=(LNAMES[sel]||"Deutsch").split(" · ")[0];const fs=document.querySelector(`.flag[data-lang="${sel}"] svg`);$("lflag").innerHTML=fs?fs.outerHTML:""}
+function useLang(k){const show=I18N[k]?k:"de";if(show!==lang){lang=show;setLang();render()}}
+function closeLang(){$("langs").hidden=true;$("lbtn").setAttribute("aria-expanded","false")}
+$("lbtn").addEventListener("click",e=>{e.stopPropagation();const m=$("langs");m.hidden=!m.hidden;if(!m.hidden){if(m.parentElement!==document.body)document.body.appendChild(m);const r=$("lbtn").getBoundingClientRect(),W=m.offsetWidth||260,sx=scrollX,sy=scrollY;let x=r.right+8,y=r.top-6;if(x+W>innerWidth-8){x=Math.max(8,r.right-W);y=r.bottom+6}m.style.left=(x+sx)+"px";m.style.top=(y+sy)+"px"}$("lbtn").setAttribute("aria-expanded",String(!m.hidden));if(!m.hidden)(m.querySelector(".flag.on")||m.querySelector(".flag")).focus()});
+document.addEventListener("click",e=>{if(!e.target.closest(".lp,#langs"))closeLang()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("langs").hidden){closeLang();lang=sel;setLang();render();$("lbtn").focus()}});
+$("langs").addEventListener("mouseover",e=>{const b=e.target.closest(".flag");if(b)useLang(b.dataset.lang)});
+$("langs").addEventListener("mouseleave",()=>{lang=sel;setLang();render()});
+$("langs").addEventListener("click",e=>{const b=e.target.closest(".flag");if(!b)return;sel=I18N[b.dataset.lang]?b.dataset.lang:sel;try{localStorage.setItem("bzp-lang",sel)}catch(x){}closeLang();lang=I18N[b.dataset.lang]?sel:lang;setLang();render()});
+// Empfänger je Gewerk. Test: Reinigung an Fabian Schlitt (Vorgabe Evaggelos 2026-12-03), echte Firmen folgen.
+// Bauherr für den Gesamtversand – Adresse fehlt noch, bewusst leer (keine Annahmen speichern).
+const BAUHERR=[];
+const ALLT={de:"Gesamtplan",en:"Overall schedule",bg:"Общ график",ru:"Общий график",el:"Συνολικό χρονοδιάγραμμα",tr:"Genel program",pl:"Harmonogram całości",hr:"Ukupni plan",ro:"Grafic general",sq:"Grafiku i plotë",ary:"الجدول الكامل"};
+const gnx=g=>g==="all"?(ALLT[lang]||ALLT.de):gn(g);
+function recips(g){if(g!=="all")return FIRMEN[g]&&FIRMEN[g].mail?[FIRMEN[g]]:[];const seen=new Set(),out=[];
+ [...BAUHERR,...ORDER.map(k=>FIRMEN[k])].forEach(f=>{if(f&&f.mail&&!seen.has(f.mail.toLowerCase())){seen.add(f.mail.toLowerCase());out.push(f)}});return out}
+const rcTxt=g=>{const r=recips(g);return r.length?" – an "+r.map(f=>f.name).join(", "):" – Empfänger noch eintragen"};
+const FIRMEN={rn:{name:"Fabian Schlitt (Test)",mail:"fs@munds-architekten.de",anrede:"Hi Fabian,"}};
+const MAILSUBJ="BAUZEITENPLAN | Taunusstraße 1 | Wiesbaden";
+function mailHTML(g){const keep=lang;lang="de";try{const ML=mailLines(g),END=`<p>Vielen Dank und beste Grüße aus Mainz.</p><p>Bei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,</p><p>mit freundlichen Grüßen</p>`;return `<p>${esc(ML.anrede)}</p>`+ML.text.map(t=>`<p>${esc(t)}</p>`).join("")+END;const f=FIRMEN[g]||{},P=window.__ctx.P,work=V.filter(v=>v.g===g&&!v.w),d=new Date(),e=esc;
+ let h=`<p>${e(f.anrede||"Guten Tag,")}</p><p>anbei der aktuelle Bauzeitenplan für ${e(I18N.de.g[g])} – Allgemeinflure 1–20 Stock, FBW KurEck (Stand ${de(d)}${d.getFullYear()}).</p>`;
+ h+=`<table><tr><th>Geschoss</th>${work.map(v=>`<th>${e(tn(v))}</th>`).join("")}</tr>`+FL.map((fl_,k)=>`<tr><td><b>${e(fl(fl_))}</b></td>${work.map(v=>`<td>${e(cellTxt(P[v.id][k]))}</td>`).join("")}</tr>`).join("")+`</table>`;
+ return h+END}finally{lang=keep}}
+const SOLO=!window.claude;
+async function saveFile(name,data,type){if(DLX)return DLX.save({filename:name,data});
+ const f=new File([data],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")throw{code:"declined"}}}
+ const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+let MCP=null,mailBusy=false,DINST=null,DST="",RELAY=0,AUF=null,beatOn=false;
+async function shareMail(g){toast("PDF wird erstellt …");const pdf=pdfFromJPEG(await sheetJPEG(g)),name=fname(g,"pdf"),ML=mailLines(g),rc=recips(g);
+ const txt=[ML.anrede,...ML.text,"","Vielen Dank und beste Grüße aus Mainz."].join("\n");
+ try{const f=new File([pdf],name,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:MAILSUBJ,text:txt});
+  toast(rc.length?"Empfänger in Outlook eintragen: "+rc.map(x=>x.mail).join(", "):"");return true}}catch(e){if(e&&e.name==="AbortError"){toast("");return true}}
+ if(DLX||SOLO){try{await saveFile(name,pdf,"application/pdf");toast("Im Teilen-Menü Outlook wählen – das PDF hängt dann an der neuen Mail."+(rc.length?" Empfänger: "+rc.map(x=>x.mail).join(", "):""));return true}catch(e){if(e&&e.code==="declined"){toast("");return true}}}
+ return false}
+function startBeat(){if(beatOn||!db||!DESK)return;beatOn=true;const beat=()=>db.doc("relay/mac").set({ts:Date.now()}).catch(()=>{});beat();setInterval(beat,60000)}
+async function onAuftraege(s){if(DESK){for(const d of s.docs){const a=d.data(),ref=db.doc("mailauftraege/"+d.id);if(a.status!=="offen"||!(Date.now()-(+a.ts||0)<15*60000))continue;
+  try{await ref.update({status:"läuft"});const r=await mailDraftLocal(a.g);await ref.update({status:"fertig",skript:!!r.skript,done:Date.now()});toast(`Vom Handy: Entwurf ${a.g==="all"?gnx("all"):gn(a.g)} mit PDF ist in Outlook geöffnet.`)}
+  catch(e){ref.update({status:"fehler",fehler:String(e&&e.message||e).slice(0,200)}).catch(()=>{})}}}
+ else if(AUF){const d=s.docs.find(x=>x.id===AUF);if(d){const a=d.data();if(a.status==="fertig"){AUF=null;toast("Der Entwurf mit PDF liegt in Outlook unter „Entwürfe“ – nichts gesendet.")}else if(a.status==="fehler"){AUF=null;toast("Am Mac ging der Entwurf nicht: "+String(a.fehler||"").slice(0,140))}}}}
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=!t;clearTimeout(toast.t);if(t)toast.t=setTimeout(()=>{el.hidden=true},9000)}
+let DESK=null;
+const asq=t=>'"'+String(t).replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';
+function mailLines(g){const f=FIRMEN[g]||{},d=new Date(),all=g==="all";
+ return{anrede:all?"Sehr geehrte Damen und Herren,":f.anrede||"Sehr geehrte Damen und Herren,",text:[`anbei der aktuelle ${all?"Gesamt-Bauzeitenplan aller Gewerke":"Bauzeitenplan für "+I18N.de.g[g]} – Allgemeinflure 1–20 Stock, FBW KurEck (Stand ${de(d)}${d.getFullYear()}).`]}}
+// Aufbau wie Evaggelos' Outlook-Signaturvorlage (Muster: Rechnungsentwurf D22): Anrede und Text ersetzen die Platzhalterzeilen, der Rest der Signatur bleibt.
+function mailBodyLocal(g){const{anrede,text}=mailLines(g),F="font-family:Arial,Arial,Helvetica,sans-serif;font-size:12pt",C0=F+";color:rgb(0,0,0)",P=(t,lh)=>`<div class="p1" style="direction:ltr;${lh?"line-height:200%;":""}margin:0cm;${C0}">${t}</div>`;
+ const rows=[anrede,...text];
+ return `<html><body><div style="direction:ltr;${C0}"><br /></div><div id="ms-outlook-mobile-body-separator-line" style="${F}"><div style="direction:ltr;${F}"><br /></div></div><div id="ms-outlook-mobile-signature" style="${C0}">`+
+  rows.map((t,k)=>P(esc(t),k<rows.length-1)).join("")+P("&nbsp;")+P("Vielen Dank und beste Grüße aus Mainz.")+
+  P("<br />Bei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,<br />mit freundlichen Grüßen")+`</div></body></html>`}
+// Mail in der Mac-App: Projektvorlage FBW-Taunusstraße-1.emltpl anpassen (Betreff, Empfänger, Anrede, Text), wie die Rechnungs-App.
+// Outlook übernimmt aus Vorlagen keine Anhänge: das PDF wird gespeichert und im Finder markiert (Entscheidung Evaggelos 2026-12-03).
+const VORLAGE={ordner:"/Volumes/DATEN/_Projekte/_Vorlagedateien/_Mails-Vorlagen",name:"FBW-Taunusstraße-1.emltpl"};
+const MAILPY="import sys,json,os,re,subprocess,unicodedata\nfrom email import policy\nfrom email.parser import BytesParser\nfrom email.message import EmailMessage\nP=json.load(open(sys.argv[1],encoding=\"utf-8\"))\nN=lambda t:unicodedata.normalize(\"NFC\",t)\nsrc=None\nd=P[\"vorlage_ordner\"]\ntry:\n    for f in os.listdir(d):\n        if N(f)==N(P[\"vorlage_name\"]):src=os.path.join(d,f);break\nexcept OSError:pass\nif src:m=BytesParser(policy=policy.default).parsebytes(open(src,\"rb\").read())\nelse:\n    m=EmailMessage();m.set_content(P[\"fallback_text\"]);m.add_alternative(P[\"fallback_html\"],subtype=\"html\")\nfor h in (\"Subject\",\"To\",\"CC\",\"BCC\",\"Thread-Topic\",\"Thread-Index\",\"Message-ID\",\"Date\",\"X-MS-Has-Attach\",\"X-MS-TNEF-Correlator\",\"X-Unsent\",\"In-Reply-To\",\"References\"):\n    del m[h]\nm[\"Subject\"]=P[\"betreff\"]\nif P[\"an\"]:m[\"To\"]=\", \".join(P[\"an\"])\nm[\"X-Unsent\"]=\"1\"\nzeilen=[P[\"anrede\"]]+P[\"text\"]\ndef fill_html(h):\n    h=re.sub(r'charset=iso-8859-1','charset=utf-8',h,flags=re.I)\n    k=h.find(\"Vielen Dank und beste\")\n    kopf,rest=(h[:k],h[k:]) if k>0 else (h,\"\")\n    rx=re.compile(r'(\u003cdiv class=\"p1\"[^>]*>\\s*\u003cspan[^>]*>)(.*?)(\u003c/span>\\s*\u003c/div>)',re.S)\n    ds=list(rx.finditer(kopf))\n    if len(ds)\u003c2:raise SystemExit(\"Vorlage: Anrede/Textzeile nicht gefunden\")\n    import html as H\n    a,b=ds[0],ds[1]\n    neu=a.group(1)+H.escape(zeilen[0])+a.group(3)\n    neu+=kopf[a.end():b.start()]\n    neu+=\"\".join(b.group(1)+H.escape(t)+b.group(3) for t in zeilen[1:])\n    return kopf[:a.start()]+neu+kopf[b.end():]+rest\ndef fill_txt(t):\n    L=t.split(\"\\n\");idx=[i for i,x in enumerate(L) if x.strip()]\n    if len(idx)>=2:\n        L[idx[0]]=zeilen[0];L[idx[1]]=\"\\n\".join(zeilen[1:])\n    return \"\\n\".join(L)\nfor part in m.walk():\n    ct=part.get_content_type()\n    if part.get_filename():continue\n    if ct==\"text/html\":part.set_content(fill_html(part.get_content()),subtype=\"html\",charset=\"utf-8\")\n    elif ct==\"text/plain\":part.set_content(fill_txt(part.get_content()),charset=\"utf-8\")\nhtml_neu=next((x.get_content() for x in m.walk() if x.get_content_type()==\"text/html\" and not x.get_filename()),None)\nif html_neu:html_neu=html_neu.replace('id=\"ms-outlook-mobile-signature\"','id=\"bzp-signatur\"')\ndef esc_as(t):return t.replace(\"\\\\\",\"\\\\\\\\\").replace('\"','\\\\\"')\ndef per_skript():\n    if not html_neu:return False\n    hp=P[\"ziel\"][:-7]+\".html\";open(hp,\"w\",encoding=\"utf-8\").write(html_neu)\n    an=\"\".join(f'make new to recipient at m with properties {{email address:{{address:\"{esc_as(a)}\"}}}}\\n' for a in P[\"an\"])\n    sc=f'''set c to read (POSIX file \"{esc_as(hp)}\") as «class utf8»\ntell application \"Microsoft Outlook\"\nactivate\nset m to make new outgoing message with properties {{subject:\"{esc_as(P[\"betreff\"])}\", content:c}}\n{an}make new attachment at m with properties {{file:(POSIX file \"{esc_as(P[\"pdf\"])}\")}}\nopen m\nend tell'''\n    r=subprocess.run([\"osascript\",\"-\"],input=sc,capture_output=True,text=True,timeout=60)\n    if r.returncode!=0:sys.stderr.write(r.stderr);return False\n    return True\nif per_skript():\n    print(\"ok skript\"+(\" vorlage\" if src else \" ersatz\"))\nelse:\n    m.add_attachment(open(P[\"pdf\"],\"rb\").read(),maintype=\"application\",subtype=\"pdf\",filename=os.path.basename(P[\"pdf\"]))\n    open(P[\"ziel\"],\"wb\").write(m.as_bytes(policy=policy.SMTP))\n    subprocess.run([\"open\",\"-a\",\"Microsoft Outlook\",P[\"ziel\"]],check=True,timeout=30)\n    subprocess.run([\"open\",\"-R\",P[\"pdf\"]],check=False,timeout=30)\n    print(\"ok vorlage\" if src else \"ok ersatz\")\n";
+const MAILFB={html:"<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\"></head><body><div style=\"direction: ltr; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);\"><br></div><div id=\"ms-outlook-mobile-body-separator-line\" dir=\"ltr\"><br></div><div id=\"ms-outlook-mobile-signature\"><div class=\"p1\" style=\"line-height: 200%; margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\"><span style=\"line-height: 200%;\">ANREDE</span></div><div class=\"p1\" style=\"direction: ltr; line-height: 200%; margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt; color: rgb(0, 0, 0);\"><span style=\"line-height: 200%;\">TEXT</span></div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\" dir=\"ltr\"><br></div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\">Vielen Dank und beste Grüße aus Mainz.</div><div class=\"p1\" style=\"margin: 0cm; font-family: Arial, Arial, Helvetica, sans-serif; font-size: 12pt;\"><br>Bei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,<br>mit freundlichen Grüßen</div></div></body></html>",text:"\n\nANREDE\nTEXT\n\nVielen Dank und beste Grüße aus Mainz.\n\nBei Rückfragen stehe ich Ihnen gerne zur Verfügung und verbleibe,\nmit freundlichen Grüßen\n"};
+async function mailDraftLocal(g){const D=DESK,rc=recips(g),ML=mailLines(g);
+ const home=await D.os.homedir(),dir=home+"/Documents/Bauzeitenplan FBW KurEck",d=new Date(),lbl=g==="all"?ALLT.de:I18N.de.g[g];
+ const base=`Bauzeitenplan FBW KurEck – ${lbl} – Stand ${ymd(d)}`.replace(/[:*?"<>|\/]/g," ");
+ const pdf=`${dir}/${base}.pdf`,tpl=`${dir}/.mail/${base}.emltpl`,par=`${dir}/.mail/params.json`,scr=`${dir}/.mail/vorlage.py`;
+ await D.fs.mkdir(dir+"/.mail",{recursive:true});await D.fs.writeFile(pdf,pdfFromJPEG(await sheetJPEG(g)));
+ await D.fs.writeFile(scr,MAILPY,"utf8");
+ await D.fs.writeFile(par,JSON.stringify({vorlage_ordner:VORLAGE.ordner,vorlage_name:VORLAGE.name,betreff:MAILSUBJ,an:rc.map(f=>f.mail),anrede:ML.anrede,text:ML.text,pdf,ziel:tpl,fallback_html:MAILFB.html,fallback_text:MAILFB.text}),"utf8");
+ const r=await D.childProcess.exec(`PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin python3 "${scr}" "${par}"`,{timeout:60000});
+ if(r.code!==0)throw new Error((r.stderr||r.stdout||"python "+r.code).trim().split("\n").pop());
+ return{pdf,skript:/ok skript/.test(r.stdout),vorlage:/vorlage/.test(r.stdout)}}
+
+async function mailDraft(g){if(mailBusy)return;
+ if(DESK&&DESK.fs&&DESK.childProcess){mailBusy=true;toast("PDF wird gespeichert und Outlook-Entwurf geöffnet …");
+  try{const res=await mailDraftLocal(g);toast((res.skript?`Entwurf mit PDF-Anhang ist in Outlook geöffnet${rcTxt(g)} – nichts gesendet. Falls Outlook oben die Standardsignatur eingefügt hat, diese Zeilen löschen.`:`Entwurf aus der Vorlage ist in Outlook geöffnet${rcTxt(g)}. Das PDF ist im Finder markiert – bitte in den Entwurf ziehen.`)+(res.vorlage?"":" (Vorlage auf DATEN nicht erreichbar – Ersatzvorlage benutzt.)"))}
+  catch(e){const m=String(e&&e.message||e);toast(m.startsWith("EPERM")?"Die App braucht vollen Zugriff, um PDF und Outlook-Entwurf anzulegen. Bitte beim nächsten Klick erlauben.":"Outlook-Entwurf mit PDF ging nicht: "+m.slice(0,180))}
+  finally{mailBusy=false}return}
+ if(DINST){toast(DST==="installed"?"Mail mit PDF und deiner Outlook-Vorlage geht nur in der Mac-App – sie wird geöffnet, dort bitte nochmal auf Mail.":"Mail mit PDF und deiner Outlook-Vorlage geht nur in der Mac-App. Bitte die Installation bestätigen, dann dort auf Mail.");
+  try{const r=await DINST[DST==="installed"?"open":"request"]();if(r==="installed"){DST="installed";$("appbtn").textContent="Mac-App öffnen"}}catch(e){}return}
+ if(db&&RELAY&&Date.now()-RELAY<180000){mailBusy=true;try{const id=String(Date.now());await db.doc("mailauftraege/"+id).set({g,ts:Date.now(),status:"offen"});AUF=id;toast(`Auftrag an den Mac geschickt${rcTxt(g)}. Der Entwurf mit PDF erscheint gleich in Outlook unter „Entwürfe“ – auch hier am Handy.`)}catch(e){toast("Auftrag an den Mac ging nicht: "+String(e&&e.message||e).slice(0,140))}finally{mailBusy=false}return}
+ mailBusy=true;let shared=false;try{shared=await shareMail(g)}finally{mailBusy=false}if(shared)return;
+ if(!MCP){toast("Mail mit PDF geht hier nicht – bitte am Mac öffnen.");return}
+ mailBusy=true;toast("Entwurf wird in Outlook angelegt …");const rc=recips(g);
+ try{const input={subject:MAILSUBJ,body:mailHTML(g),bodyType:"html"};if(rc.length)input.to=rc.map(f=>f.mail);
+  await MCP.callTool("Microsoft 365","outlook_create_draft",input);
+  let pdfok=false;if(DLX){try{await DLX.save({filename:fname(g,"pdf"),data:pdfFromJPEG(await sheetJPEG(g))});pdfok=true}catch(e){}}
+  toast(`Entwurf liegt in Outlook unter „Entwürfe“${rcTxt(g)}.`+(pdfok?" Das PDF ist gespeichert – bitte in den Entwurf ziehen.":" Ohne PDF – mit Anhang geht es in der Mac-App."))}
+ catch(e){const c=e&&e.code;toast(c==="approval_required"||c==="not_in_manifest"?"Bitte in claude.ai erlauben, dass die Seite Outlook-Entwürfe anlegt, dann nochmal klicken.":
+  c==="server_not_connected"?"Microsoft 365 ist nicht verbunden: claude.ai → Einstellungen → Konnektoren.":
+  c==="needs_reauth"?"Microsoft 365 neu verbinden: claude.ai → Einstellungen → Konnektoren.":
+  c==="tool_error"?"Outlook hat den Entwurf abgelehnt: "+String(e.message||"").slice(0,160):
+  "Unklar, ob der Entwurf angelegt wurde – bitte in Outlook unter „Entwürfe“ nachsehen.")}
+ finally{mailBusy=false}}
+function mailTip(g){const r=recips(g);if(g==="all")return r.length?`Entwurf in Outlook an alle (${r.length}): ${r.map(f=>f.name).join(", ")}`+(BAUHERR.length?"":" – Bauherr fehlt noch"):"Entwurf in Outlook an alle – Empfänger fehlen noch";const f=r[0];return f?`Entwurf in Outlook an ${f.name} – ${f.mail}`:"Entwurf in Outlook – Empfänger fehlt noch"}
+const PRJ="FBW KurEck | Taunusstraße 65183 Wiesbaden";
+const EXL={de:{exp:"Export je Gewerk",am:"vormittags",pm:"nachmittags",asof:"Stand",dates:"Termine",ov:"Übersicht",act:"Tätigkeit",tod:"Tageszeit",busy:"Wird erstellt …",fail:"Export hier nicht möglich."},
+ en:{exp:"Export per trade",am:"in the morning",pm:"in the afternoon",asof:"As of",dates:"Dates",ov:"Overview",act:"Activity",tod:"Time of day",busy:"Creating …",fail:"Export not possible here."},
+ bg:{exp:"Експорт по вид работа",am:"сутрин",pm:"следобед",asof:"Към",dates:"Срокове",ov:"Преглед",act:"Дейност",tod:"Част от деня",busy:"Създава се …",fail:"Експортът тук не е възможен."},
+ ru:{exp:"Экспорт по виду работ",am:"утром",pm:"после обеда",asof:"По состоянию на",dates:"Сроки",ov:"Обзор",act:"Работа",tod:"Время дня",busy:"Создаётся …",fail:"Экспорт здесь невозможен."},
+ el:{exp:"Εξαγωγή ανά ειδικότητα",am:"το πρωί",pm:"το απόγευμα",asof:"Κατάσταση",dates:"Ημερομηνίες",ov:"Επισκόπηση",act:"Εργασία",tod:"Ώρα της ημέρας",busy:"Δημιουργείται …",fail:"Η εξαγωγή δεν είναι δυνατή εδώ."},
+ tr:{exp:"İş koluna göre dışa aktar",am:"öğleden önce",pm:"öğleden sonra",asof:"Durum",dates:"Tarihler",ov:"Genel bakış",act:"İş",tod:"Gün içi",busy:"Oluşturuluyor …",fail:"Burada dışa aktarma yapılamıyor."},
+ pl:{exp:"Eksport wg branży",am:"przed południem",pm:"po południu",asof:"Stan na",dates:"Terminy",ov:"Przegląd",act:"Czynność",tod:"Pora dnia",busy:"Tworzenie …",fail:"Eksport nie jest tu możliwy."},
+ hr:{exp:"Izvoz po obrtu",am:"prije podne",pm:"poslije podne",asof:"Stanje",dates:"Rokovi",ov:"Pregled",act:"Radnja",tod:"Doba dana",busy:"Izrađuje se …",fail:"Izvoz ovdje nije moguć."},
+ ro:{exp:"Export pe meserie",am:"dimineața",pm:"după-amiaza",asof:"Stare la",dates:"Termene",ov:"Prezentare",act:"Activitate",tod:"Parte a zilei",busy:"Se creează …",fail:"Exportul nu este posibil aici."},
+ sq:{exp:"Eksport sipas zanatit",am:"paradite",pm:"pasdite",asof:"Gjendja më",dates:"Afatet",ov:"Përmbledhje",act:"Veprimtaria",tod:"Pjesa e ditës",busy:"Po krijohet …",fail:"Eksporti nuk është i mundur këtu."},
+ary:{exp:"التصدير حسب الحرفة",am:"الصباح",pm:"العشية",asof:"الحالة",dates:"المواعيد",ov:"نظرة عامة",act:"الخدمة",tod:"وقت النهار",busy:"كيتوجد …",fail:"التصدير ما ممكنش هنا."}};
+const XL=()=>EXL[lang]||EXL.de;
+const wds=d=>{if(WDX[lang]&&!wdOk())return WDX[lang].s[d.getDay()];try{const t=d.toLocaleDateString(lang,{weekday:"short"}).replace(/\.$/,"");return t.charAt(0).toUpperCase()+t.slice(1)}catch(e){return["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]}};
+const WDX={ary:{l:["الحد","التنين","التلات","لاربع","الخميس","الجمعة","السبت"],s:["حد","تنين","تلات","ربع","خميس","جمعة","سبت"]},sq:{l:["e diel","e hënë","e martë","e mërkurë","e enjte","e premte","e shtunë"],s:["Die","Hën","Mar","Mër","Enj","Pre","Sht"]}};
+const wdOk=()=>{try{return Intl.DateTimeFormat.supportedLocalesOf([lang]).length>0}catch(e){return false}};
+const wd=d=>{if(WDX[lang]&&!wdOk())return WDX[lang].l[d.getDay()];try{return d.toLocaleDateString(lang,{weekday:"long"})}catch(e){return["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()]}};
+const dl=d=>wd(d)+", "+de(d)+d.getFullYear();
+const fr=t=>t-Math.floor(t+1e-6);
+function tod(r){const d0=Math.floor(r.s+1e-6);if(r.e-d0<=0.5+1e-6)return XL().am;if(r.s-d0>=0.5-1e-6&&r.e-d0<=1+1e-6)return XL().pm;return""}
+function cellTxt(r){const a=dS(r.s),b=dE(r.e);if(ymd(a)===ymd(b)){const t=tod(r);return dl(a)+(t?", "+t:"")}
+ const sp=fr(r.s)>=0.5-1e-6?", "+XL().pm:"",ef=fr(r.e),ep=ef>1e-6&&ef<=0.5+1e-6?", "+XL().am:"";return dl(a)+sp+" – "+dl(b)+ep}
+const flL=()=>L().floor||I18N.de.floor;
+const todayD=()=>{const d=new Date();return de(d)+d.getFullYear()};
+function sheetAllSVG(){const P=window.__ctx.P,W=1684,H=1190,M=48,ink="#16191c",mute="#5d6670",line="#dfe3e7";
+ const rows=V,all=rows.flatMap(v=>P[v.id]),t0=Math.floor(Math.min(...all.map(r=>r.s))+1e-6),t1=Math.ceil(Math.max(...all.map(r=>r.e))-1e-6),n=Math.max(1,t1-t0);
+ const LW=270,gx=M+LW,dw=(W-M-gx)/n,X=t=>gx+(t-t0)*dw,GH=26;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Barlow, Arial, Helvetica, sans-serif"><defs><pattern id="wt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${mute}" stroke-width="1.4"/></pattern><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d4211c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".55"/></pattern></defs><rect width="${W}" height="${H}" fill="#fff"/>`;
+ o+=`<text x="${M}" y="${M+20}" font-size="24" font-weight="700" fill="${ink}">${esc(L().title)}</text><text x="${M}" y="${M+44}" font-size="15" fill="${mute}">${esc(L().sub)}</text><text x="${W-M}" y="${M+20}" font-size="22" font-weight="700" text-anchor="end" fill="${ink}">${esc(PRJ)}</text><text x="${W-M}" y="${M+44}" font-size="15" text-anchor="end" fill="${mute}">${esc(XL().asof)} ${esc(todayD())}</text>`;
+ o+=`<rect x="${M}" y="${M+64}" width="10" height="44" fill="${ink}"/><text x="${M+24}" y="${M+100}" font-size="40" font-weight="700" fill="${ink}">${esc(gnx("all"))}</text>`;
+ let y=M+130;const groups=ORDER.filter(g=>rows.some(v=>v.g===g)),nt=rows.length;
+ const RH=Math.max(18,Math.min(38,(H-M-y-40-groups.length*GH-8)/nt)),yEnd=y+40+groups.length*GH+nt*RH;
+ for(let i=0;i<n;i++){const d=CAL[t0+i];if(!d)break;const mon=i===0||kw(d)!==kw(CAL[t0+i-1]);o+=`<line x1="${X(t0+i)}" y1="${mon?y:y+20}" x2="${X(t0+i)}" y2="${yEnd}" stroke="${mon?mute:line}"/>`;
+  let sp=0;while(t0+i+sp<t1&&CAL[t0+i+sp]&&kw(CAL[t0+i+sp])===kw(d))sp++;if(mon&&sp*dw>=56)o+=`<text x="${X(t0+i)+4}" y="${y+14}" font-size="14" font-weight="700" fill="${ink}">${esc(L().kw)} ${kw(d)}</text>`;if(dw>=14)o+=`<text x="${X(t0+i)+dw/2}" y="${y+34}" font-size="11" text-anchor="middle" fill="${mute}">${d.getDate()}</text>`}
+ y+=40;o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${ink}" stroke-width="1.5"/>`;
+ groups.forEach(g=>{const gr=rows.filter(v=>v.g===g),gh=GH+gr.length*RH;
+  o+=`<rect x="${M}" y="${y}" width="${W-2*M}" height="${gh}" fill="${C[g]}" opacity=".08"/><rect x="${M}" y="${y+3}" width="6" height="${gh-6}" fill="${C[g]}"/><text x="${M+14}" y="${y+18}" font-size="15" font-weight="700" fill="${ink}">${esc(gn(g))}</text>`+(g==="rn"?`<text x="${M+20+gn(g).length*8.6}" y="${y+18}" font-size="12" font-style="italic" fill="${mute}">${esc(naTxt())}</text>`:"");
+  y+=GH;
+  gr.forEach(v=>{const full=Math.max(...FL.map(f=>fl(f).length))*5.6+4<=v.d*dw-1,bh=Math.max(10,Math.min(20,RH-10)),fz=Math.min(12,bh-4);
+   o+=`<text x="${M+22}" y="${y+RH/2+5}" font-size="14" fill="${v.w?mute:ink}">${esc(tn(v))}</text>`;
+   P[v.id].forEach(r=>{const x=X(r.s),w=(r.e-r.s-r.add)*dw,by=y+(RH-bh)/2;o+=`<rect x="${x+.5}" y="${by}" width="${Math.max(1,w-1)}" height="${bh}" rx="2" fill="${v.w?"url(#wt)":C[g]}"/>`;if(r.add)o+=`<rect x="${x+w}" y="${by}" width="${Math.max(1,r.add*dw-1)}" height="${bh}" fill="url(#h)"/>`;
+    if(!v.w&&w>=11)o+=`<text x="${x+w/2}" y="${by+bh/2+fz*0.36}" font-size="${fz}" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):String(r.f))}</text>`});
+   y+=RH});
+  o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${mute}"/>`});
+ o+=`</svg>`;return{svg:o,W,H}}
+function sheetSVG(g){if(g==="all")return sheetAllSVG();const P=window.__ctx.P,W=1684,H=1190,M=48,rows=V.filter(v=>v.g===g),work=rows.filter(v=>!v.w);
+ const all=rows.flatMap(v=>P[v.id]),t0=Math.floor(Math.min(...all.map(r=>r.s))+1e-6),t1=Math.ceil(Math.max(...all.map(r=>r.e))-1e-6),n=Math.max(1,t1-t0);
+ const LW=250,gx=M+LW,dw=(W-M-gx)/n,RH=24,ink="#16191c",mute="#5d6670",line="#dfe3e7",X=t=>gx+(t-t0)*dw;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Barlow, Arial, Helvetica, sans-serif"><defs><pattern id="wt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${mute}" stroke-width="1.4"/></pattern><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d4211c"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".55"/></pattern></defs><rect width="${W}" height="${H}" fill="#fff"/>`;
+ o+=`<text x="${M}" y="${M+20}" font-size="24" font-weight="700" fill="${ink}">${esc(L().title)}</text><text x="${M}" y="${M+44}" font-size="15" fill="${mute}">${esc(L().sub)}</text><text x="${W-M}" y="${M+20}" font-size="22" font-weight="700" text-anchor="end" fill="${ink}">${esc(PRJ)}</text><text x="${W-M}" y="${M+44}" font-size="15" text-anchor="end" fill="${mute}">${esc(XL().asof)} ${esc(todayD())}</text>`;
+ o+=`<rect x="${M}" y="${M+64}" width="10" height="44" fill="${C[g]}"/><text x="${M+24}" y="${M+100}" font-size="40" font-weight="700" fill="${ink}">${esc(gn(g))}</text>`+(g==="rn"?`<text x="${M+24}" y="${M+124}" font-size="16" font-style="italic" fill="${mute}">${esc(naTxt())}</text>`:"");
+ let y=M+148;const yh=y;
+ for(let i=0;i<n;i++){const d=CAL[t0+i];if(!d)break;const mon=i===0||kw(d)!==kw(CAL[t0+i-1]);o+=`<line x1="${X(t0+i)}" y1="${mon?y:y+20}" x2="${X(t0+i)}" y2="${y+40+rows.length*RH}" stroke="${mon?mute:line}"/>`;
+  let sp=0;while(t0+i+sp<t1&&CAL[t0+i+sp]&&kw(CAL[t0+i+sp])===kw(d))sp++;if(mon&&sp*dw>=56)o+=`<text x="${X(t0+i)+4}" y="${y+14}" font-size="14" font-weight="700" fill="${ink}">${esc(L().kw)} ${kw(d)}</text>`;if(dw>=14)o+=`<text x="${X(t0+i)+dw/2}" y="${y+34}" font-size="11" text-anchor="middle" fill="${mute}">${d.getDate()}</text>`}
+ y+=40;o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${ink}" stroke-width="1.5"/>`;
+ rows.forEach(v=>{const full=Math.max(...FL.map(f=>fl(f).length))*6+4<=v.d*dw-1;o+=`<text x="${M}" y="${y+17}" font-size="14" fill="${v.w?mute:ink}">${esc(tn(v))}</text>`;
+  P[v.id].forEach(r=>{const x=X(r.s),w=(r.e-r.s-r.add)*dw;o+=`<rect x="${x+.5}" y="${y+4}" width="${Math.max(1,w-1)}" height="${RH-8}" rx="2" fill="${v.w?"url(#wt)":C[g]}"/>`;if(r.add)o+=`<rect x="${x+w}" y="${y+4}" width="${Math.max(1,r.add*dw-1)}" height="${RH-8}" fill="url(#h)"/>`;
+   if(!v.w&&w>=12)o+=`<text x="${x+w/2}" y="${y+16}" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">${esc(full?fl(r.f):String(r.f))}</text>`});
+  y+=RH;o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${line}"/>`});
+ y+=30;const c0=150,cw=(W-2*M-c0)/work.length,rh=Math.min(34,(H-M-y-34)/FL.length),fs=cw<230?12:14;
+ o+=`<rect x="${M}" y="${y}" width="${W-2*M}" height="34" fill="${ink}"/><text x="${M+10}" y="${y+22}" font-size="14" font-weight="700" fill="#fff">${esc(flL())}</text>`;
+ work.forEach((v,j)=>{o+=`<text x="${M+c0+j*cw+10}" y="${y+22}" font-size="14" font-weight="700" fill="#fff">${esc(tn(v))}</text>`});y+=34;
+ FL.forEach((f,k)=>{if(k%2)o+=`<rect x="${M}" y="${y}" width="${W-2*M}" height="${rh}" fill="#f3f5f7"/>`;o+=`<text x="${M+10}" y="${y+rh/2+5}" font-size="14" font-weight="700" fill="${ink}">${esc(fl(f))}</text>`;
+  work.forEach((v,j)=>{const r=P[v.id][k],t=cellTxt(r),col=r.add?"#d4211c":ink,tx=M+c0+j*cw+10;if(t.length*fs*0.52>cw-16&&t.includes(" – ")){const[a1,b1]=t.split(" – ");o+=`<text x="${tx}" y="${y+rh/2-1}" font-size="${fs-1}" fill="${col}">${esc(a1)} –</text><text x="${tx}" y="${y+rh/2+fs-1}" font-size="${fs-1}" fill="${col}">${esc(b1)}</text>`}else o+=`<text x="${tx}" y="${y+rh/2+5}" font-size="${fs}" fill="${col}">${esc(t)}</text>`});y+=rh});
+ o+=`<line x1="${M}" y1="${y}" x2="${W-M}" y2="${y}" stroke="${ink}"/></svg>`;return{svg:o,W,H}}
+async function sheetJPEG(g){const{svg,W,H}=sheetSVG(g),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+ try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const c=document.createElement("canvas"),sc=2;c.width=W*sc;c.height=H*sc;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));return{jpg:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}}finally{URL.revokeObjectURL(url)}}
+function pdfFromJPEG({jpg,w,h}){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=x=>{const u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length};const obj=(i,s)=>{offs[i]=len;add(i+" 0 obj\n"+s)};
+ add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".replace(/[\x80-\xff]/g,"A"));const PW=842,PH=595,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+ obj(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`);
+ obj(4,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);add(jpg);add("\nendstream\nendobj\n");
+ obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+ const xr=len;let t="xref\n0 6\n0000000000 65535 f \n";for(let i=1;i<=5;i++)t+=String(offs[i]).padStart(10,"0")+" 00000 n \n";add(t+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+ const out=new Uint8Array(len);let p=0;for(const u of parts){out.set(u,p);p+=u.length}return out}
+let DLX=null;
+const fname=(g,ext)=>`Kureck Flure – ${gnx(g)} – ${XL().dates} ${XL().asof} ${ymd(new Date())}.${ext}`.replace(/[\\\/:*?"<>|]/g," ");
+async function doExport(g,kind){const m={set textContent(t){toast(t)}};m.textContent=XL().busy;
+ try{const data=pdfFromJPEG(await sheetJPEG(g));if(!DLX&&!SOLO)throw{code:"unavailable"};await saveFile(fname(g,kind),data,"application/pdf");m.textContent=""}
+ catch(e){m.textContent=e&&e.code==="declined"?"":XL().fail}}
+(async()=>{try{if(!window.claude||!claude.use)return;DLX=await claude.use("downloads");if(DLX){$("chart").classList.add("dlok")}}catch(e){}})();
+(async()=>{try{if(!window.claude||!claude.use)return;const D=await claude.use("desktop");if(!D)return;
+ if(D.fs){DESK=D;startBeat();$("chart").classList.add("mcpok");try{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="#16191c";x.beginPath();x.roundRect(0,0,256,256,48);x.fill();
+  [["#e69f00",40,52,70],["#0a6cb4",70,92,90],["#0f9a6e",110,132,80],["#5b4bb7",150,172,60]].forEach(([col,x0,y0,w])=>{x.fillStyle=col;x.fillRect(x0,y0,w,26)});x.fillStyle="#fff";x.fillRect(40,200,176,6);
+  await D.app.dock.setIcon(c.toDataURL("image/png"))}catch(e){}return}
+ const st=await D.install?.state();if(st!=="available"&&!(st==="installed"&&D.install.open))return;DINST=D.install;DST=st;
+ $("appline").hidden=false;$("appbtn").textContent=st==="installed"?"Mac-App öffnen":"Als Mac-App installieren";$("apptxt").textContent="– dort legt „Mail“ den Outlook-Entwurf mit PDF-Anhang in Arial 12 an.";
+ $("appbtn").onclick=()=>D.install[st==="installed"?"open":"request"]().then(r=>{if(r==="installed")$("appbtn").textContent="Mac-App öffnen"},()=>{})}catch(e){}})();
+(async()=>{try{if(!window.claude||!claude.use)return;MCP=await claude.use("mcp");if(MCP)$("chart").classList.add("mcpok")}catch(e){}})();
+window.__bzp={setMK(n){MK=n;render()},sheetSVG,sheetJPEG,pdfFromJPEG,cellTxt,mailHTML,mailBodyLocal,mailLines,recips,mailTip};
+const ro=new ResizeObserver(()=>render());
+$("todon").textContent=TODO.length;$("todolist").innerHTML=TODO.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
+$("todobtn").addEventListener("click",()=>{const p=$("todopop");p.hidden=!p.hidden;$("todobtn").setAttribute("aria-expanded",String(!p.hidden))});
+setLang();render();ro.observe($("chart").parentElement);
+if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch("daten.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const e=d.einstellungen;if(e){if(e.start)st.start=String(e.start);st.sat=!!e.sat;st.mode=e.mode==="fluss"?"fluss":"direkt"}
+ if(Array.isArray(d.meldungen))mel=d.meldungen.filter(m=>V.some(v=>v.id===m.v)&&FL.includes(+m.g)).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()}).catch(()=>{});
+ load();setInterval(load,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
+(async()=>{try{if(!window.claude||!claude.use)return;db=await claude.use("db");if(!db)return;const timer=setTimeout(()=>{},10000);
+ db.doc("plan/einstellungen").onSnapshot(s=>{if(s.exists){const d=s.data();if(d.start)st.start=String(d.start);st.sat=!!d.sat;st.mode=d.mode==="fluss"?"fluss":"direkt";render()}},()=>{});
+ startBeat();db.doc("relay/mac").onSnapshot(x=>{RELAY=x.exists?+(x.data().ts)||0:0},()=>{});db.collection("mailauftraege").onSnapshot(x=>{onAuftraege(x)},()=>{});
+ db.collection("meldungen").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);mel=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>V.some(v=>v.id===m.v)&&FL.includes(+m.g)).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()},()=>clearTimeout(timer))
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
