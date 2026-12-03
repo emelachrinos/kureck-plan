@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-03T16:03+01:00",
+ "stand": "2026-12-03T16:05+01:00",
  "einstellungen": {
   "start": "2027-01-04",
   "sat": false,
@@ -15,6 +15,16 @@
    "datum": "2026-12-03",
    "notiz": "",
    "ts": 1796310300000
+  },
+  {
+   "id": "m-rn-dauer-20261203",
+   "v": "rn",
+   "g": -1,
+   "art": "dauer",
+   "tage": 2,
+   "datum": "2026-12-03",
+   "notiz": "laut Fabian Schlitt",
+   "ts": 1796310400000
   }
  ]
 }

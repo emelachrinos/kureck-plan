@@ -139,7 +139,7 @@ body:has(#vfab:not([hidden])) .toast{bottom:calc(92px + env(safe-area-inset-bott
 
 <section class="band" id="alerts" hidden></section>
 <button type="button" id="vfab" hidden aria-label="Stand per Sprache melden"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-<div id="vsheet" hidden><div class="vs" role="dialog" aria-modal="true" aria-labelledby="vtitle"><h3 id="vtitle">Stand melden</h3><p class="vh" id="vhint"></p><textarea id="vtext" placeholder="z. B. Maler im 7. OG braucht zwei Tage länger. Trockenbau 9. OG ist fertig."></textarea><div class="vrow"><button type="button" class="vrec" id="vmic"></button><button type="button" class="vb1" id="vgo" disabled>Auswerten</button></div><div id="vres" aria-live="polite"></div><div class="vrow" id="vact" hidden><button type="button" class="vb1" id="vok">Übernehmen</button><button type="button" class="vb2" id="vno">Verwerfen</button></div><div class="vrow"><button type="button" class="vb2" id="vx">Schließen</button></div></div></div>
+<div id="vsheet" hidden><div class="vs" role="dialog" aria-modal="true" aria-labelledby="vtitle"><h3 id="vtitle">Stand melden</h3><p class="vh" id="vhint"></p><textarea id="vtext" placeholder="z. B. Maler im 7. OG braucht zwei Tage länger. Trockenbau 9. OG ist fertig."></textarea><div class="vrow"><button type="button" class="vrec" id="vmic"></button><button type="button" class="vb1" id="vgo" disabled>Eintragen</button></div><div id="vres" aria-live="polite"></div><div class="vrow" id="vact" hidden><button type="button" class="vb2" id="vok">Rückgängig</button><button type="button" class="vb1" id="vno">Fertig</button></div><div class="vrow"><button type="button" class="vb2" id="vx">Schließen</button></div></div></div>
 
 
 
@@ -235,7 +235,7 @@ const dS=t=>CAL[Math.floor(t+1e-6)];const dE=t=>CAL[Math.max(0,Math.ceil(t-1e-6)
 function idxOfDate(s){const t=ymd(pd(s));let i=CAL.findIndex(d=>ymd(d)>=t);return i<0?CAL.length:i}
 function pfOf(r,v){return v.p.length?FL.map((f,k)=>Math.max(...v.p.map(id=>r[id][k].e))):null}
 const POOL=new Set(["s1","t1","so","g1","s2","t2","g2","ma"]),MP=["s1","g1","s2","g2","ma"],ORD={ma:0,g2:1,s2:2,g1:3,s1:4};let MK=2;
-function malerPool(r,ext){const vd=id=>V.find(v=>v.id===id).d,dur=(id,f)=>vd(id)+(ext[id+"|"+f]||0),row=(id,f,s,e)=>({f,s,e,add:ext[id+"|"+f]||0});
+function malerPool(r,ext){const vd=id=>V.find(v=>v.id===id).d,dur=(id,f)=>Math.max(0.25,vd(id)+(ext[id+"|"+f]||0)),row=(id,f,s,e)=>({f,s,e,add:Math.max(0,ext[id+"|"+f]||0)});
  const res={};POOL.forEach(id=>res[id]=[]);const ready=new Map(),pend=new Set();
  FL.forEach((f,k)=>{ready.set(k+"|s1",r.tb[k].e);MP.forEach(id=>pend.add(k+"|"+id))});
  const crews=Array(MK).fill(0);let soFree=0,guard=0;
@@ -249,7 +249,8 @@ function malerPool(r,ext){const vd=id=>V.find(v=>v.id===id).d,dur=(id,f)=>vd(id)
   else if(best.id==="g2")ready.set(best.k+"|ma",Math.max(e,res.so[best.k].e))}
  return res}
 function base(){return plan([],null)}
-function plan(list,B){const ext={};for(const m of list)if(m.art==="verzug"){const k=m.v+"|"+m.g;ext[k]=(ext[k]||0)+(+m.tage||0)}const r={};for(const v of V){if(POOL.has(v.id)){if(v.id==="s1")Object.assign(r,malerPool(r,ext));continue}const pf=pfOf(r,v);let free=0;r[v.id]=FL.map((f,k)=>{const p=pf?pf[k]:0,ss=v.ss||[],q0=ss.length?Math.max(...ss.map(id=>r[id][k].s)):0,q1=ss.length?Math.max(...ss.map(id=>r[id][k].e)):0;const s=v.w?p:Math.max(p,q0,free,B?B[v.id][k].s:0);const add=ext[v.id+"|"+f]||0;const e=Math.max(s+v.d,q1)+add;if(!v.w)free=e;return{f,s,e,add}})}return r}
+function plan(list,B){const ext={},dur={};for(const m of [...list].sort((a,b)=>(a.ts||0)-(b.ts||0))){if(m.art==="verzug"){const k=m.v+"|"+m.g;ext[k]=(ext[k]||0)+(+m.tage||0)}else if(m.art==="dauer"&&+m.tage>0)(+m.g===-1?FL:[+m.g]).forEach(f=>{dur[m.v+"|"+f]=+m.tage})}
+ for(const k in dur){const v=V.find(x=>x.id===k.split("|")[0]);if(v)ext[k]=(ext[k]||0)+(dur[k]-v.d)}const r={};for(const v of V){if(POOL.has(v.id)){if(v.id==="s1")Object.assign(r,malerPool(r,ext));continue}const pf=pfOf(r,v);let free=0;r[v.id]=FL.map((f,k)=>{const p=pf?pf[k]:0,ss=v.ss||[],q0=ss.length?Math.max(...ss.map(id=>r[id][k].s)):0,q1=ss.length?Math.max(...ss.map(id=>r[id][k].e)):0;const s=v.w?p:Math.max(p,q0,free,B?B[v.id][k].s:0);const add=ext[v.id+"|"+f]||0;const e=Math.max(Math.max(s+v.d,q1)+add,s+0.25);if(!v.w)free=e;return{f,s,e,add:Math.max(0,add)}})}return r}
 function status(){const s={};for(const m of mel){if(m.art==="fertig")s[m.v+"|"+m.g]="fertig";else if(m.art==="begonnen"&&!s[m.v+"|"+m.g])s[m.v+"|"+m.g]="läuft"}return s}
 function affected(m,B){const before=mel.filter(x=>x.ts<m.ts),P0=plan(before,B),P1=plan(before.concat([m]),B),out=[];for(const v of V){if(v.w||v.id===m.v)continue;const k=P0[v.id].findIndex((r,i)=>P1[v.id][i].s-r.s>0.05);if(k<0)continue;out.push({v,f:FL[k],old:P0[v.id][k].s,neu:P1[v.id][k].s,endOld:P0[v.id].at(-1).e,endNeu:P1[v.id].at(-1).e})}return out}
 function vn(id){return V.find(v=>v.id===id)}
@@ -507,7 +508,7 @@ $("todon").textContent=TODO.length;$("todolist").innerHTML=TODO.map(([t,d])=>`<l
 $("todobtn").addEventListener("click",()=>{const p=$("todopop");p.hidden=!p.hidden;$("todobtn").setAttribute("aria-expanded",String(!p.hidden))});
 setLang();render();ro.observe($("chart").parentElement);
 if(SOLO){$("chart").classList.add("dlok","mcpok");const load=()=>fetch("daten.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const e=d.einstellungen;if(e){if(e.start)st.start=String(e.start);st.sat=!!e.sat;st.mode=e.mode==="fluss"?"fluss":"direkt"}
- if(Array.isArray(d.meldungen))mel=d.meldungen.filter(m=>V.some(v=>v.id===m.v)&&FL.includes(+m.g)).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()}).catch(()=>{});
+ if(Array.isArray(d.meldungen))mel=d.meldungen.filter(m=>V.some(v=>v.id===m.v)&&(FL.includes(+m.g)||(m.art==="dauer"&&+m.g===-1))).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()}).catch(()=>{});
  load();setInterval(load,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 
 // Sprachmeldung (nur Admin im Artifact): sprechen → Claude fasst zusammen → bestätigen → db "meldungen"
@@ -521,7 +522,7 @@ function voiceInit(){if(SOLO||window.BZP_PORTAL||!db||!SAMPLE)return;$("vfab").h
   DICT.onState(({state,reason})=>{const was=VREC;VREC=state==="listening";vmicUI();if(was&&!VREC&&reason!=="hidden")vauto()})}
  vhintUI();vmicUI()}
 function vhintUI(){const m=vmode();$("vmic").hidden=m==="keys";
- $("vhint").textContent=m==="keys"?"Auf der Tastatur unten das Mikrofon 🎤 antippen und sprechen, dann „Auswerten“.":"Einfach sprechen: Gewerk, Geschoss, was fertig ist, was länger dauert. Nochmal antippen = fertig, dann werte ich aus."}
+ $("vhint").textContent=m==="keys"?"Auf der Tastatur unten das Mikrofon 🎤 antippen und sprechen, dann „Eintragen“.":"Einfach sprechen: Gewerk, Geschoss, was fertig ist, was länger dauert. Nochmal antippen = fertig, dann trage ich es ein."}
 function vmicUI(){$("vmic").innerHTML=VREC?"■ Fertig":MICSVG+" Sprechen";$("vfab").classList.toggle("rec",VREC)}
 function vchk(){$("vgo").disabled=!$("vtext").value.trim()}
 function vauto(){if($("vtext").value.trim()&&!VPROP&&!$("vsheet").hidden)vauswerten()}
@@ -540,16 +541,16 @@ $("vmic").addEventListener("click",()=>{if(VREC)vstop();else{vreset();vstart()}}
 $("vtext").addEventListener("input",()=>{if(!VREC)VBASE=$("vtext").value.trim();vchk();if(VPROP)vreset()});
 function vclose(){if(VREC){const s=VREC;VREC=false;vstop();vmicUI()}$("vsheet").hidden=true}
 $("vx").addEventListener("click",vclose);$("vsheet").addEventListener("click",e=>{if(e.target.id==="vsheet")vclose()});
-$("vno").addEventListener("click",()=>{vreset();$("vtext").value="";VBASE="";vchk()});
+$("vno").addEventListener("click",()=>{vreset();$("vtext").value="";VBASE="";vchk();vclose()});
 $("vgo").addEventListener("click",vauswerten);
 function vprompt(txt){const P=window.__ctx.P,d=new Date(),deg=I18N.de.g;
- const rows=V.filter(v=>!v.w).map(v=>`${v.id} | ${deg[v.g]} | ${v.n} | `+FL.map((f,k)=>{const r=P[v.id][k];return `${flz(f)} ${de(dS(r.s))}–${de(dE(r.e))}`}).join("; "));
- const old=mel.length?mel.map(m=>`${m.v} ${flz(m.g)} ${m.art}${m.art==="verzug"?" +"+m.tage+" AT":""}${m.datum?" ("+m.datum+")":""}`).join("; "):"keine";
+ const rows=V.filter(v=>!v.w).map(v=>`${v.id} | ${deg[v.g]} | ${v.n} | Plandauer je Geschoss ${v.d} AT | `+FL.map((f,k)=>{const r=P[v.id][k];return `${flz(f)} ${de(dS(r.s))}–${de(dE(r.e))}`}).join("; "));
+ const old=mel.length?mel.map(m=>`${m.v} ${+m.g===-1?"alle Geschosse":flz(m.g)} ${m.art}${m.art==="verzug"?" +"+m.tage+" AT":m.art==="dauer"?" "+m.tage+" AT je Geschoss":""}${m.datum?" ("+m.datum+")":""}`).join("; "):"keine";
  return `Du bist Assistent der Bauleitung für den Bauzeitenplan FBW KurEck (Allgemeinflure 1.–20. Stock). Heute ist ${de(d)}${d.getFullYear()}.
-Der Admin hat den aktuellen Stand per Sprache gemeldet (Spracherkennung, kann Hörfehler enthalten):
+Der Bauleiter (Admin) hat per Sprache eine Anweisung gegeben (Spracherkennung, kann Hörfehler enthalten). Was er sagt, wird umgesetzt – auch wenn er Infos von Firmen weitergibt („Fabian hat mitgeteilt …“):
 """${txt}"""
 
-Tätigkeiten (id | Gewerk | Tätigkeit | je Geschoss Start–Ende, Plan inkl. bisheriger Meldungen; Jahr ab Planstart ${st.start.slice(0,4)}):
+Tätigkeiten (id | Gewerk | Tätigkeit | Plandauer | je Geschoss Start–Ende, Plan inkl. bisheriger Meldungen; Jahr ab Planstart ${st.start.slice(0,4)}):
 ${rows.join("\n")}
 
 Bisherige Meldungen: ${old}
@@ -558,46 +559,50 @@ Wandle die Aussage in Meldungen um. Arten:
 - "verzug": diese Tätigkeit dauert in diesem Geschoss länger. tage = zusätzliche Arbeitstage (0.5er-Schritte, 1 Woche = 5). Start bleibt, Ende verlängert sich, alle abhängigen Arbeiten verschieben sich automatisch.
 - "fertig": Tätigkeit in diesem Geschoss abgeschlossen.
 - "begonnen": Tätigkeit in diesem Geschoss hat angefangen.
+- "dauer": die Tätigkeit braucht künftig eine andere Dauer je Geschoss (z. B. „Reinigung braucht jeweils zwei Tage“). tage = NEUE Dauer je Geschoss in Arbeitstagen; g = -1 für alle Geschosse, sonst die Geschosszahl. Der Plan zeigt den Mehraufwand rot und verschiebt alles Abhängige.
 Regeln:
 - Nur ids und Geschosse aus der Liste. g ist eine Zahl: 0 = EG, 1–20 = OG.
 - Nennt der Admin nur das Gewerk, nimm dessen Tätigkeit, die heute läuft oder als nächste ansteht. Nennt er kein Geschoss, nimm das Geschoss, in dem dieses Gewerk heute arbeitet bzw. als nächstes anfängt.
 - Liegt ein Gewerk insgesamt X Tage zurück, ist das EINE Verzug-Meldung im aktuellen Geschoss; die folgenden Geschosse verschieben sich von selbst. Mehrere Verzug-Meldungen nur, wenn ausdrücklich je Geschoss eine Verlängerung genannt wird.
 - "fertig bis zum 5. OG" o. ä. = je Geschoss eine fertig-Meldung.
-- Nichts raten: was sich nicht eindeutig zuordnen lässt, als kurze Frage in "rueckfrage", ohne Meldung dafür.
+- Setze die Anweisung um, statt nachzufragen. "rueckfrage" nur, wenn Gewerk oder Tätigkeit gar nicht erkennbar sind; dann keine Meldung dafür.
 Antworte NUR mit JSON, ohne Text davor oder danach:
-{"zusammenfassung":"1–2 kurze Sätze auf Deutsch, was gemeldet wurde","meldungen":[{"v":"id","g":0,"art":"verzug","tage":2,"notiz":"Grund, falls genannt"}],"rueckfrage":""}`}
+{"zusammenfassung":"1–2 kurze Sätze auf Deutsch, was im Plan geändert wird","meldungen":[{"v":"id","g":0,"art":"verzug","tage":2,"notiz":"Grund, falls genannt"}],"rueckfrage":""}`}
 function vparse(t){const a=String(t||"").indexOf("{"),b=String(t||"").lastIndexOf("}");if(a<0||b<a)throw{code:"parse"};return JSON.parse(t.slice(a,b+1))}
 function vcheck(j){const out=[];for(const m of (Array.isArray(j&&j.meldungen)?j.meldungen:[])){const v=V.find(x=>x.id===m.v&&!x.w),g=+m.g,art=String(m.art||"");
-  if(!v||!FL.includes(g)||!["verzug","fertig","begonnen"].includes(art))continue;let tage=0;if(art==="verzug"){tage=Math.round((+m.tage||0)*2)/2;if(!(tage>0)||tage>60)continue}
+  if(!v||!["verzug","fertig","begonnen","dauer"].includes(art))continue;if(!(FL.includes(g)||(art==="dauer"&&g===-1)))continue;let tage=0;if(art==="verzug"){tage=Math.round((+m.tage||0)*2)/2;if(!(tage>0)||tage>60)continue}if(art==="dauer"){tage=Math.round((+m.tage||0)*4)/4;if(!(tage>0)||tage>30)continue}
   out.push({v:v.id,g,art,tage,notiz:String(m.notiz||"").slice(0,200)})}
  return{sum:String(j&&j.zusammenfassung||"").slice(0,400),items:out,q:String(j&&j.rueckfrage||"").slice(0,300)}}
 let VBUSY=false;
 async function vauswerten(){const txt=$("vtext").value.trim();if(!txt||VBUSY)return;VBUSY=true;if(VREC){VREC=false;vstop();vmicUI()}
  $("vgo").disabled=true;vreset();const w=document.createElement("p");w.className="vh";w.textContent="Wird ausgewertet …";$("vres").appendChild(w);
- try{const r=await SAMPLE(vprompt(txt),{modelTier:"default"});VPROP=vcheck(vparse(r.text));VPROP.txt=txt;vshow(VPROP)}
+ try{const r=await SAMPLE(vprompt(txt),{modelTier:"default"});VPROP=vcheck(vparse(r.text));VPROP.txt=txt;vshow(VPROP);if(VPROP.items.length)await vsave(VPROP)}
  catch(e){vreset();const p=document.createElement("p");p.className="vq";p.textContent=e&&e.code==="rate_limited"?"Gerade zu viele Anfragen – bitte gleich noch einmal.":e&&e.code==="not_granted"?"Claude darf hier nicht gefragt werden.":"Auswerten hat nicht geklappt. Bitte noch einmal versuchen.";$("vres").appendChild(p)}
  finally{VBUSY=false;vchk()}}
 function vshow(R){const box=$("vres");box.textContent="";const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  if(R.sum)box.appendChild(el("p","vsum",R.sum));
- if(R.items.length){const ul=el("ul");for(const m of R.items){const v=vn(m.v),li=el("li");li.style.borderLeftColor=C[v.g];li.appendChild(el("b",null,`${I18N.de.g[v.g]} · ${v.n} · ${flz(m.g)}`));
-   li.appendChild(el("span",null,m.art==="verzug"?`+${num(m.tage)} Arbeitstage länger`+(m.notiz?` – ${m.notiz}`:""):m.art==="fertig"?"fertig"+(m.notiz?` – ${m.notiz}`:""):"begonnen"+(m.notiz?` – ${m.notiz}`:"")));ul.appendChild(li)}
+ if(R.items.length){const ul=el("ul");for(const m of R.items){const v=vn(m.v),li=el("li");li.style.borderLeftColor=C[v.g];li.appendChild(el("b",null,`${I18N.de.g[v.g]} · ${v.n} · ${m.g===-1?"alle Geschosse":flz(m.g)}`));
+   li.appendChild(el("span",null,m.art==="dauer"?`neue Dauer je Geschoss: ${num(m.tage)} Arbeitstage (bisher ${num(v.d)})`+(m.notiz?` – ${m.notiz}`:""):m.art==="verzug"?`+${num(m.tage)} Arbeitstage länger`+(m.notiz?` – ${m.notiz}`:""):m.art==="fertig"?"fertig"+(m.notiz?` – ${m.notiz}`:""):"begonnen"+(m.notiz?` – ${m.notiz}`:"")));ul.appendChild(li)}
   box.appendChild(ul);
   const B=base(),now=Date.now(),P0=plan(mel,B),P1=plan(mel.concat(R.items.map((m,i)=>({...m,ts:now+i}))),B),endOf=P=>Math.max(...V.map(v=>P[v.id].at(-1).e));
   let n=0;for(const v of V){if(v.w)continue;if(P0[v.id].some((r,k)=>P1[v.id][k].s-r.s>0.05))n++}
   const e0=endOf(P0),e1=endOf(P1),fmt=t=>{const d=dE(t);return d?de(d)+d.getFullYear():"–"};
-  box.appendChild(el("p","veff",e1-e0>0.05?`Verschiebt ${n} nachfolgende Tätigkeit${n===1?"":"en"}. Endtermin ${fmt(e0)} → ${fmt(e1)}.`:n?`Verschiebt ${n} Tätigkeit${n===1?"":"en"}, Endtermin bleibt ${fmt(e0)}.`:`Endtermin bleibt ${fmt(e0)}.`))}
+  box.appendChild(el("p","veff",e1-e0>0.05?(n?`Verschiebt ${n} nachfolgende Tätigkeit${n===1?"":"en"}. `:"")+`Endtermin ${fmt(e0)} → ${fmt(e1)}.`:n?`Verschiebt ${n} Tätigkeit${n===1?"":"en"}, Endtermin bleibt ${fmt(e0)}.`:`Endtermin bleibt ${fmt(e0)}.`))}
  else if(!R.q)box.appendChild(el("p","vq","Ich habe nichts gefunden, was ich in den Plan eintragen kann."));
  if(R.q)box.appendChild(el("p","vq","Rückfrage: "+R.q));
- $("vact").hidden=!R.items.length}
-$("vok").addEventListener("click",async()=>{const R=VPROP;if(!R||!R.items.length||!db)return;$("vok").disabled=true;
- try{const t0=Date.now();for(let i=0;i<R.items.length;i++){const m=R.items[i],id="m"+t0.toString(36)+i+Math.random().toString(36).slice(2,5);
-   await db.doc("meldungen/"+id).set({v:m.v,g:m.g,art:m.art,tage:m.tage,datum:ymd(new Date()),notiz:m.notiz,ts:t0+i,quelle:"sprache",text:R.txt.slice(0,500)})}
-  toast(`Plan angepasst: ${R.items.length} Meldung${R.items.length===1?"":"en"} übernommen.`);$("vtext").value="";VBASE="";vreset();vclose()}
- catch(e){toast("Speichern hat nicht geklappt – bitte noch einmal.")}finally{$("vok").disabled=false}});
+ $("vact").hidden=true}
+async function vsave(R){if(!db)return;R.ids=[];const t0=Date.now();
+ try{for(let i=0;i<R.items.length;i++){const m=R.items[i],id="m"+t0.toString(36)+i+Math.random().toString(36).slice(2,5);
+   await db.doc("meldungen/"+id).set({v:m.v,g:m.g,art:m.art,tage:m.tage,datum:ymd(new Date()),notiz:m.notiz,ts:t0+i,quelle:"sprache",text:R.txt.slice(0,500)});R.ids.push(id)}
+  const ok=document.createElement("p");ok.className="vsum";ok.textContent="✓ Im Plan eingetragen.";$("vres").appendChild(ok);$("vact").hidden=false;$("vtext").value="";VBASE="";vchk()}
+ catch(e){const p=document.createElement("p");p.className="vq";p.textContent="Eintragen hat nicht geklappt – bitte noch einmal sprechen.";$("vres").appendChild(p)}}
+$("vok").addEventListener("click",async()=>{const R=VPROP;if(!R||!R.ids||!R.ids.length||!db)return;$("vok").disabled=true;
+ try{for(const id of R.ids)await db.doc("meldungen/"+id).delete();toast("Rückgängig gemacht.");vreset()}
+ catch(e){toast("Rückgängig hat nicht geklappt – bitte mir Bescheid geben.")}finally{$("vok").disabled=false}});
 (async()=>{try{if(!window.claude||!claude.use)return;db=await claude.use("db");if(!db)return;const timer=setTimeout(()=>{},10000);
  db.doc("plan/einstellungen").onSnapshot(s=>{if(s.exists){const d=s.data();if(d.start)st.start=String(d.start);st.sat=!!d.sat;st.mode=d.mode==="fluss"?"fluss":"direkt";render()}},()=>{});
  startBeat();db.doc("relay/mac").onSnapshot(x=>{RELAY=x.exists?+(x.data().ts)||0:0},()=>{});db.collection("mailauftraege").onSnapshot(x=>{onAuftraege(x)},()=>{});
- db.collection("meldungen").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);mel=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>V.some(v=>v.id===m.v)&&FL.includes(+m.g)).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()},()=>clearTimeout(timer));
+ db.collection("meldungen").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);mel=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>V.some(v=>v.id===m.v)&&(FL.includes(+m.g)||(m.art==="dauer"&&+m.g===-1))).map(m=>({...m,g:+m.g,ts:+m.ts||0}));render()},()=>clearTimeout(timer));
  Promise.all([claude.use("sample"),claude.use("dictation")]).then(([a,b])=>{SAMPLE=a;DICT=b;voiceInit()}).catch(()=>{})
 }catch(e){}})();
 }
